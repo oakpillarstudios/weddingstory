@@ -1,0 +1,3913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ever Since — An Interactive Illustrative Scrapbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Jost:wght@300;400;500&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   EVER SINCE — A Luxury Illustrative Wedding Keepsake
+   Palette: champagne-gold #D4AF37 · warm-ivory #FFFDF9
+            blush-pink #FFF0F0 · deep-ink #1F1A17 · warm-rose #C88A8A
+   ============================================================ */
+
+:root{
+  --ivory:#FFFDF9;
+  --champagne:#FAF5EC;
+  --blush:#FFF0F0;
+  --gold:#D4AF37;
+  --gold-soft:rgba(212, 175, 55, 0.4);
+  --ink:#1F1A17;
+  --rose:#C88A8A;
+  --glass:rgba(255, 255, 255, 0.85);
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color: transparent; }
+html{ background:var(--ivory); scroll-behavior: smooth; }
+body{
+  font-family:'Jost', sans-serif; font-weight:300; color:var(--ink);
+  background:var(--ivory); overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{ font-family:'Fraunces', serif; font-weight:400; line-height:1.05; letter-spacing:-0.01em; }
+.script-line,.script-line-big,.chapter-num{ font-family:'Caveat', cursive; color:var(--rose); }
+
+/* ---------- background grain ---------- */
+.grain{
+  position:fixed; inset:0; z-index:60; pointer-events:none; opacity:0.04; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- progress gold thread ---------- */
+.thread{ position:fixed; right:14px; top:0; bottom:0; width:2px; z-index:50; pointer-events:none; }
+.thread-track{ position:absolute; inset:0; background:linear-gradient(to bottom, transparent, rgba(212, 175, 55, 0.15) 6%, rgba(212, 175, 55, 0.15) 94%, transparent); }
+.thread-fill{ position:absolute; top:0; left:0; width:100%; height:0%; background:linear-gradient(to bottom, var(--blush), var(--gold)); box-shadow:0 0 8px rgba(212, 175, 55, 0.6); transition:height 0.05s linear; }
+.thread-blooms{ position:absolute; inset:0; }
+.bloom{ position:absolute; left:50%; width:8px; height:8px; transform:translateX(-50%) scale(1); border-radius:50%; background:var(--champagne); border:1.5px solid var(--gold); transition:transform 0.5s cubic-bezier(.34,1.56,.64,1), background 0.5s ease; cursor:pointer; }
+.bloom.active{ transform:translateX(-50%) scale(1.8); background:var(--rose); border-color:var(--gold); box-shadow:0 0 10px rgba(200, 138, 138, 0.8); }
+
+/* ---------- layout ---------- */
+#story{ position:relative; z-index:1; }
+.scene{ position:relative; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; padding:8vh 6vw; gap:1.8rem; }
+.layer{ position:absolute; inset:0; z-index:0; }
+.layer.decor-back { z-index: 1; pointer-events:none; }
+.layer.decor-mid { z-index: 1; pointer-events:none; }
+.layer.decor-fore { z-index: 3; pointer-events:none; }
+
+.layer.bg{
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  transition: background 0.6s ease-in-out;
+  transform: translateY(calc(var(--scroll-progress, 0.5) * -45px));
+}
+
+/* Rich Background Gradients — each chapter has its own warm palette */
+#hero .bg{ background: radial-gradient(ellipse 120% 90% at 50% 15%, rgba(255,255,255,0.6), transparent 65%), linear-gradient(160deg, #FFF8F0 0%, #FAF0E0 50%, #F5E6D0 100%); }
+#first-meeting .bg{ background: linear-gradient(160deg, #FFFBF5 0%, #FFF3E0 40%, #FFE8CC 100%); }
+#conversation .bg{ background: linear-gradient(160deg, #FFF5F8 0%, #FFE8EF 40%, #FFD6E7 100%); }
+#first-date .bg{ background: linear-gradient(160deg, #FFFAF0 0%, #FFF0DC 40%, #FFE4C4 100%); }
+#trips .bg{ background: radial-gradient(ellipse 120% 80% at 50% 20%, rgba(255,255,255,0.5), transparent 60%), linear-gradient(165deg, #F0F8FF 0%, #E8F4FD 40%, #D6EAF8 100%); }
+#challenges .bg{ background: linear-gradient(160deg, #F8F8FC 0%, #EEF0F8 40%, #E4E8F5 100%); }
+#family .bg{ background: linear-gradient(160deg, #FFFFF0 0%, #FFF8DC 40%, #FFF0C0 100%); }
+#wedding-preparation .bg{ background: linear-gradient(160deg, #FFF0F8 0%, #FFE0F0 40%, #FFD0E8 100%); }
+#wedding .bg{ background: radial-gradient(ellipse 130% 90% at 50% 10%, rgba(255,255,230,0.7), transparent 60%), linear-gradient(160deg, #FFFFF8 0%, #FFFAED 40%, #FAF0D0 100%); }
+#forever .bg{ background: linear-gradient(160deg, #F5FFF5 0%, #E8F8E8 40%, #D4F0D4 100%); }
+#blessings-poll-chapter .bg{ background: linear-gradient(160deg, #FFF8F5 0%, #FFF0E8 40%, #FFE4D0 100%); }
+
+/* Camera Container: Relative positioning to allow natural vertical flow (No face overlapping) */
+.camera-container {
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: scale(var(--cam-scale, 1)) rotate(var(--cam-rotate, 0deg)) translateY(var(--cam-y, 0px)) translateX(var(--cam-x, 0px));
+}
+
+.content{ position:relative; z-index:4; width:100%; max-width:520px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:0.9rem; margin-top: 1rem; }
+
+/* ---------- glass & paper cards (text readability) ---------- */
+.glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  box-shadow: 0 16px 40px rgba(31, 26, 23, 0.08);
+  border-radius: 6px;
+  padding: 1.4rem;
+  width: 90vw;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.7rem;
+  z-index: 4;
+}
+.paper-card {
+  background: #FCFAF5;
+  border: 1px solid #EFECE6;
+  box-shadow: 0 12px 35px rgba(31, 26, 23, 0.06);
+  padding: 1.4rem;
+  border-radius: 4px;
+  width: 90vw;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  z-index: 4;
+}
+
+/* Luxurious Indian Wedding invitation frame */
+.wedding-envelope-card {
+  background: rgba(255, 253, 249, 0.96);
+  border: 2px solid var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: -6px;
+  box-shadow: 0 20px 50px rgba(31, 26, 23, 0.14);
+  padding: 1.8rem 1.6rem;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.7rem;
+  width: 90vw;
+  max-width: 440px;
+  position: relative;
+  z-index: 4;
+}
+
+.hero-invite-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  z-index: 4;
+  pointer-events: auto;
+}
+
+/* ---------- photo frame structure ---------- */
+.photo-frame{ position:relative; width:64vw; max-width:280px; aspect-ratio:3/4; border-radius:2px; border:1px solid rgba(212,175,55,0.3); background:linear-gradient(160deg, rgba(255,255,255,0.5), rgba(255,255,255,0.08)); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; box-shadow:0 22px 50px -20px rgba(31,26,23,0.22); will-change:transform; z-index:2; }
+.photo-frame::after{ content:attr(data-caption); position:absolute; bottom:-1.9rem; left:0; right:0; font-family:'Caveat', cursive; font-size:0.95rem; color:var(--rose); opacity:0.8; text-align:center; }
+
+.frame-tall{ aspect-ratio:2/3; width:58vw; max-width:240px; }
+.frame-square{ aspect-ratio:1/1; width:58vw; max-width:260px; }
+.frame-wide{ aspect-ratio:4/3; width:78vw; max-width:320px; }
+.frame-full{ aspect-ratio:3/4; width:80vw; max-width:330px; }
+.photo-frame.dim{ filter:saturate(0.7) brightness(0.96); }
+.photo-frame.glow{ box-shadow:0 0 40px rgba(212,175,55,0.3), 0 20px 45px -20px rgba(31,26,23,0.2); }
+
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  animation: floatIdle 6s ease-in-out infinite alternate;
+}
+.photo-frame.contain img {
+  object-fit: contain;
+}
+
+/* ---------- dynamic placeholder card styling ---------- */
+.photo-frame.image-missing {
+  border: 2.5px dashed rgba(212, 175, 55, 0.45) !important;
+  background: rgba(212, 175, 55, 0.08) !important;
+  backdrop-filter: blur(4px) !important;
+  box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.1) !important;
+}
+.photo-frame.image-missing::before {
+  content: '📷';
+  font-size: 1.8rem;
+  opacity: 0.5;
+  animation: pulseIcon 2s infinite alternate;
+}
+.photo-frame.image-missing::after {
+  content: attr(data-caption) ' (Photo Placeholder)';
+  position: absolute;
+  bottom: -2rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: 'Caveat', cursive;
+  font-size: 0.95rem;
+  color: var(--rose);
+  opacity: 0.85;
+}
+@keyframes pulseIcon {
+  from { transform: scale(1); opacity: 0.4; }
+  to { transform: scale(1.1); opacity: 0.7; }
+}
+
+/* ============================================================
+   PREMIUM WEDDING GRAPHIC OVERLAYS & SCRAPBOOK TEXTURES
+   ============================================================ */
+
+/* Scrapbook grid line background pattern */
+.scrapbook-bg-lines {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(212, 175, 55, 0.04) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(212, 175, 55, 0.04) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+/* Faded watercolor blots */
+.watercolor-blot {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 138, 138, 0.08) 0%, rgba(200, 138, 138, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(15px);
+}
+.watercolor-blot.gold-tint {
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.06) 0%, rgba(212, 175, 55, 0) 70%);
+}
+
+/* Delicate gold corner line decorations */
+.corner-decor {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  pointer-events: none;
+  z-index: 2;
+}
+.corner-tl { top: 18px; left: 18px; border-right: none; border-bottom: none; }
+.corner-tr { top: 18px; right: 18px; border-left: none; border-bottom: none; }
+.corner-bl { bottom: 18px; left: 18px; border-right: none; border-top: none; }
+.corner-br { bottom: 18px; right: 18px; border-left: none; border-top: none; }
+
+/* Lace borders on top and bottom of sections */
+.delicate-lace-border {
+  position: absolute;
+  left: 0; right: 0;
+  height: 10px;
+  background-image: radial-gradient(circle, transparent 4px, rgba(212, 175, 55, 0.2) 4px, rgba(212, 175, 55, 0.2) 5px, transparent 5px);
+  background-size: 14px 10px;
+  z-index: 2;
+  pointer-events: none;
+}
+.lace-top { top: 0; }
+.lace-bottom { bottom: 0; }
+
+/* Hanging side chains */
+.side-garland-left {
+  position: absolute;
+  top: 0; left: 8px; bottom: 0;
+  width: 12px;
+  background-image: radial-gradient(circle, #FFA000 3px, transparent 4px);
+  background-size: 12px 28px;
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+}
+.side-garland-right {
+  position: absolute;
+  top: 0; right: 8px; bottom: 0;
+  width: 12px;
+  background-image: radial-gradient(circle, #FFA000 3px, transparent 4px);
+  background-size: 12px 28px;
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Floating particles */
+.rose-petal-particle {
+  position: fixed;
+  width: 12px;
+  height: 15px;
+  background: linear-gradient(135deg, #FFCDD2, #EF9A9A);
+  border-radius: 70% 0 70% 0;
+  pointer-events: none;
+  z-index: 15;
+  animation: petalFloat 6.5s linear forwards;
+}
+.gold-dust-particle {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  background: #FFE082;
+  box-shadow: 0 0 8px #FFCA28;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 15;
+  animation: dustFloat 5s linear forwards;
+}
+@keyframes petalFloat {
+  0% { transform: translateY(105vh) translateX(0) rotate(0deg) scale(0.8); opacity: 0; }
+  10% { opacity: 0.9; }
+  90% { opacity: 0.7; }
+  100% { transform: translateY(-5vh) translateX(calc(-50px + 100px * var(--rx))) rotate(280deg) scale(1.15); opacity: 0; }
+}
+@keyframes dustFloat {
+  0% { transform: translateY(105vh) translateX(0) scale(0.6); opacity: 0; }
+  10% { opacity: 0.75; }
+  100% { transform: translateY(-5vh) translateX(calc(-30px + 60px * var(--rx))) scale(1.2); opacity: 0; }
+}
+
+.marigold-petal {
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  background: linear-gradient(135deg, #FFF59D, #FFE082);
+  border-radius: 60% 0 60% 0;
+  pointer-events: none;
+  z-index: 10;
+  animation: flutterPetal 2.5s ease-out forwards;
+}
+@keyframes flutterPetal {
+  0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 1; }
+  50% { transform: translateY(80px) translateX(calc(-25px + 50px * var(--rx))) rotate(180deg) scale(1.1); opacity: 0.9; }
+  100% { transform: translateY(180px) translateX(calc(-40px + 80px * var(--rx))) rotate(360deg) scale(0.6); opacity: 0; }
+}
+
+.orb{ position:absolute; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.7), rgba(212,175,55,0.14)); filter:blur(1px); animation:drift 9s ease-in-out infinite; }
+.orb-a{ width:120px; height:120px; top:10%; left:-6%; animation-duration:11s; }
+.orb-b{ width:70px; height:70px; bottom:16%; right:2%; animation-duration:8s; animation-delay:1s; }
+@keyframes drift{ 0%,100%{transform:translate(0,0);} 50%{transform:translate(-14px,20px);} }
+.sparkle{ position:absolute; color:var(--gold); opacity:0.55; font-size:0.9rem; animation:twinkle 3.4s ease-in-out infinite; }
+@keyframes twinkle{ 0%,100%{opacity:0.15; transform:scale(0.8) rotate(0deg);} 50%{opacity:0.8; transform:scale(1.15) rotate(12deg);} }
+.s1{top:14%;left:12%;animation-delay:.2s;} .s2{top:22%;right:16%;animation-delay:1.1s;} .s3{bottom:30%;left:20%;animation-delay:2s;}
+.s18{top:30%;left:30%;animation-delay:.3s;} .s19{bottom:30%;right:30%;animation-delay:1.5s;}
+
+/* Hanging garlands */
+.hanging-decor {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 160px;
+  z-index: 10;
+  pointer-events: none;
+}
+.floral-vine-string {
+  position: absolute;
+  top: -10px;
+  width: 14px;
+  transform-origin: top center;
+  animation: swayGarland 4s ease-in-out infinite alternate;
+}
+.marigold-string-loop {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 40px;
+  transform-origin: top center;
+  animation: swayGarland 3.2s ease-in-out infinite alternate;
+}
+@keyframes swayGarland {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+
+/* ============================================================
+   3D FLIPPABLE POLAROID CARDS
+   ============================================================ */
+.polaroid-card {
+  position: absolute;
+  width: 100px;
+  height: 120px;
+  perspective: 1000px;
+  cursor: pointer;
+  z-index: 3;
+  pointer-events: auto;
+}
+.polaroid-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.polaroid-card.flipped .polaroid-inner {
+  transform: rotateY(180deg);
+}
+.polaroid-front, .polaroid-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 2px;
+  background: #fff;
+  border: 4.5px solid #fff;
+  box-shadow: 0 12px 28px rgba(31,26,23,0.14), inset 0 0 0 1px rgba(0,0,0,0.06);
+}
+.polaroid-front {
+  border-bottom-width: 18px;
+}
+.polaroid-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 1px;
+}
+.polaroid-back {
+  transform: rotateY(180deg);
+  background: #fcf9f2;
+  border: 5px solid #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  font-family: 'Caveat', cursive;
+  color: var(--rose);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.polaroid-left {
+  position: absolute;
+  left: 4%;
+  top: 12%;
+  z-index: 3;
+  --rot: -10deg;
+  transform: rotate(-10deg);
+  animation: floatIdle 6s ease-in-out infinite alternate;
+}
+.polaroid-right {
+  position: absolute;
+  right: 4%;
+  bottom: 8%;
+  z-index: 3;
+  --rot: 12deg;
+  transform: rotate(12deg);
+  animation: floatIdle 6s ease-in-out infinite alternate 1.5s;
+}
+.photo-frame.main-frame {
+  animation: floatIdle 7s ease-in-out infinite alternate;
+}
+
+@media (max-width: 580px) {
+  .polaroid-left, .polaroid-right {
+    position: relative;
+    left: auto; right: auto; top: auto; bottom: auto;
+    margin: 15px auto;
+    display: inline-block;
+  }
+  .camera-container {
+    flex-wrap: wrap;
+    gap: 14px;
+    min-height: auto !important;
+  }
+}
+
+.sticker-couple {
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(1px 1px 0 #fff) drop-shadow(-1px -1px 0 #fff) drop-shadow(1px -1px 0 #fff) drop-shadow(-1px 1px 0 #fff) drop-shadow(0 12px 25px rgba(46,38,32,0.22));
+  animation: floatIdle 6s ease-in-out infinite alternate;
+  transition: transform 0.3s ease;
+}
+.sticker-couple:hover{ transform: scale(1.03) rotate(-1deg); }
+
+/* --- 3D CAMERA PARALLAX DRIVERS --- */
+#hero {
+  --cam-scale: calc(1.04 - clamp(0.0, (var(--scroll-progress) - 0.2) * 2.0, 1.0) * 0.04);
+}
+#first-meeting {
+  --cam-scale: calc(1.03 - clamp(0.0, (var(--scroll-progress) - 0.2) * 2.0, 1.0) * 0.03);
+}
+#first-date {
+  --cam-scale: calc(1.03 - clamp(0.0, (var(--scroll-progress) - 0.2) * 2.0, 1.0) * 0.03);
+}
+#trips {
+  --cam-scale: calc(1.03 - clamp(0.0, (var(--scroll-progress) - 0.2) * 2.0, 1.0) * 0.03);
+}
+#challenges {
+  --cam-scale: calc(0.98 + clamp(0.0, (var(--scroll-progress) - 0.2) * 2.0, 1.0) * 0.02);
+}
+#family {
+  --cam-scale: calc(1.03 - clamp(0.0, (var(--scroll-progress) - 0.2) * 2.0, 1.0) * 0.03);
+}
+#wedding-preparation {
+  --cam-scale: calc(0.96 + clamp(0.0, (var(--scroll-progress) - 0.3) * 2.0, 1.0) * 0.04);
+}
+#wedding {
+  --cam-scale: calc(1.03 - clamp(0.0, (var(--scroll-progress) - 0.2) * 2.0, 1.0) * 0.03);
+}
+
+/* --- INTERACTIVE TRIGGERS --- */
+#first-meeting .cup-fill-level {
+  clip-path: inset(calc(100% - clamp(0.0, (var(--scroll-progress) - 0.5) * 5.0, 1.0) * 100%) 0 0 0);
+}
+#first-date.in-view .polaroid-develop img {
+  animation: developPic 3s ease forwards;
+}
+@keyframes developPic {
+  0% { filter: contrast(1.8) brightness(1.8) grayscale(0.5); opacity: 0.6; }
+  100% { filter: contrast(1) brightness(1) grayscale(0); opacity: 1; }
+}
+#trips .car-drive {
+  transform: translateX(calc(-15% + clamp(0.0, (var(--scroll-progress) - 0.15) * 4.0, 1.0) * 115%));
+}
+#challenges .rain-streaks {
+  opacity: clamp(0.0, (var(--scroll-progress) - 0.15) * 4.0, 0.75);
+}
+#challenges .umbrella-slide {
+  transform: translateX(-50%) translateY(calc(100px - clamp(0.0, (var(--scroll-progress) - 0.35) * 4.0, 1.0) * 100px)) scale(clamp(0.5, (var(--scroll-progress) - 0.35) * 3.0, 1.0));
+}
+#family .door-left {
+  transform: translateX(-100%) rotateY(calc(clamp(0.0, (var(--scroll-progress) - 0.2) * 4.0, 1.0) * -110deg));
+}
+#family .door-right {
+  transform: rotateY(calc(clamp(0.0, (var(--scroll-progress) - 0.2) * 4.0, 1.0) * 110deg));
+}
+#wedding-preparation .proposal-ring-open {
+  transform: rotateY(calc(clamp(0.0, (var(--scroll-progress) - 0.5) * 4.0, 1.0) * 360deg));
+}
+#forever .calendar-flip-page {
+  transform: rotateX(calc(clamp(0.0, (var(--scroll-progress) - 0.15) * 4.0, 1.0) * -180deg));
+}
+#forever .plant-grow-vine {
+  transform: scale(clamp(0.1, (var(--scroll-progress) - 0.35) * 4.0, 1.0));
+}
+
+/* Steam puffs */
+.steam-puff {
+  position: absolute;
+  font-size: 1.2rem;
+  color: var(--rose);
+  opacity: 0.7;
+  animation: steamRise 1.2s ease-out forwards;
+}
+@keyframes steamRise {
+  0% { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 0.8; }
+  100% { transform: translateY(-50px) translateX(calc(-10px + 20px * var(--rnd, 0.5))) scale(1.2) rotate(15deg); opacity: 0; }
+}
+
+/* Receipt details */
+.receipt-fg {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: max-height 0.5s ease, padding 0.5s ease, transform 0.3s ease;
+  overflow: hidden;
+  max-height: 52px;
+}
+.receipt-fg.expanded {
+  max-height: 220px;
+  transform: rotate(3deg) scale(1.04);
+}
+.receipt-fg .bill-details {
+  display: none;
+  font-family: monospace;
+  font-size: 0.72rem;
+  text-align: left;
+  margin-top: 8px;
+  border-top: 1px dashed rgba(212,175,55,0.3);
+  padding-top: 8px;
+}
+.receipt-fg.expanded .bill-details {
+  display: block;
+}
+
+/* Chat bubble styling */
+.chat-thread-fg { display: flex; flex-direction: column; gap: 8px; width: 85vw; max-width: 320px; pointer-events: auto; }
+.bubble { padding: 8px 14px; border-radius: 18px; font-size: 0.85rem; max-width: 80%; line-height: 1.35; box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
+.bubble-in { background: #fff; border: 1px solid #EFECE6; align-self: flex-start; border-bottom-left-radius: 4px; }
+.bubble-out { background: var(--blush); border: 1px solid rgba(200,138,138,0.18); align-self: flex-end; border-bottom-right-radius: 4px; }
+.bubble-bonus {
+  background: var(--gold);
+  color: #1F1A17;
+  border-bottom-right-radius: 4px;
+  opacity: 0;
+  transform: translateY(15px);
+  animation: bubblePop 0.5s ease-out forwards;
+}
+@keyframes bubblePop { to { opacity: 1; transform: translateY(0); } }
+
+/* Varamala overlay loop */
+.varamala-garland {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) translateY(-120px) scale(0.5);
+  width: 90px;
+  height: 130px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.8s;
+}
+.varamala-garland.active {
+  opacity: 1;
+  transform: translateX(-50%) translateY(22px) scale(1);
+}
+
+.varamala-banner {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.6);
+  background: var(--rose);
+  color: #fff;
+  font-family: 'Fraunces', serif;
+  font-size: 1.6rem;
+  padding: 10px 24px;
+  border-radius: 30px;
+  box-shadow: 0 10px 30px rgba(200,138,138,0.4);
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s;
+}
+.varamala-banner.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Dhol beating */
+.wedding-dhol-trigger {
+  background: var(--champagne);
+  border: 1.5px solid var(--gold);
+  border-radius: 20px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 6px 15px rgba(212,175,55,0.18);
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  transition: transform 0.2s;
+}
+.wedding-dhol-trigger:hover { transform: scale(1.05); }
+.wedding-dhol-trigger.beating {
+  animation: beatingDhol 0.3s ease infinite alternate;
+}
+@keyframes beatingDhol {
+  0% { transform: scale(1) rotate(-3deg); }
+  100% { transform: scale(1.08) rotate(3deg); }
+}
+
+.shehnai-note {
+  position: absolute;
+  z-index: 100;
+  font-size: 1.4rem;
+  color: var(--rose);
+  pointer-events: none;
+  animation: noteFly 1.5s ease-out forwards;
+}
+@keyframes noteFly {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateY(-50px) translateX(calc(-20px + 40px * var(--rnd)));
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translateY(-110px)
+               translateX(calc(-45px + 90px * var(--rnd)))
+               scale(1.3);
+    opacity: 0;
+  }
+}
+
+/* Sparkler sizzle */
+.sparkler-trigger {
+  background: var(--ivory);
+  border: 1.5px solid var(--gold);
+  border-radius: 20px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: transform 0.2s;
+}
+.sparkler-trigger:hover { transform: scale(1.05); }
+.sparkler-trigger.sizzling {
+  animation: sparkSizzle 0.15s linear infinite alternate;
+}
+@keyframes sparkSizzle {
+  0% { transform: scale(1) rotate(-2deg); }
+  100% { transform: scale(1.04) rotate(2deg); }
+}
+
+.spark-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #FFF59D;
+  box-shadow: 0 0 8px 1px var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: sparkFlicker 1s ease-out forwards;
+}
+@keyframes sparkFlicker {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-40px + 80px * var(--rx)), calc(-40px + 80px * var(--ry))) scale(0.2); opacity: 0; }
+}
+
+.bells-bell { pointer-events: auto; cursor: pointer; display: inline-block; transition: transform 0.5s; }
+.bells-bell.ring-sway {
+  animation: swayBell 1.2s ease-in-out;
+}
+@keyframes swayBell {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-15deg); }
+  75% { transform: rotate(15deg); }
+}
+
+.plant-mid { pointer-events: auto; cursor: pointer; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+/* Editorial Grid collage */
+.editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-gap: 14px;
+  width: 90vw;
+  max-width: 480px;
+  background: transparent;
+  padding: 10px;
+  border-radius: 4px;
+  z-index: 2;
+}
+.grid-cell {
+  background: #ffffff;
+  border: 1.5px solid rgba(212, 175, 55, 0.18);
+  border-radius: 2px;
+  box-shadow: 0 6px 20px rgba(31,26,23,0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 12px;
+  overflow: hidden;
+  position: relative;
+  min-height: 155px;
+}
+.grid-cell.span-4 { grid-column: span 4; aspect-ratio: 1/1; min-height: 120px; }
+.grid-cell.span-5 { grid-column: span 5; aspect-ratio: 1/1; min-height: 145px; }
+.grid-cell.span-6 { grid-column: span 6; aspect-ratio: 1/1; min-height: 150px; }
+.grid-cell.span-7 { grid-column: span 7; aspect-ratio: 4/3; min-height: 155px; }
+.grid-cell.span-8 { grid-column: span 8; aspect-ratio: 4/3; min-height: 155px; }
+.grid-cell.span-12 { grid-column: span 12; aspect-ratio: 16/9; min-height: 200px; }
+
+.grid-cell.photo-cell {
+  padding: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.grid-cell.photo-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: floatIdle 8s ease-in-out infinite alternate;
+}
+.grid-cell.text-cell {
+  background: #ffffff;
+  font-family: 'Fraunces', serif;
+  color: var(--ink);
+}
+.grid-cell.text-cell p {
+  font-size: 1.05rem;
+  line-height: 1.35;
+  font-style: italic;
+}
+.grid-cell.meta-cell {
+  background: var(--champagne);
+  font-family: 'Jost', sans-serif;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--rose);
+}
+.grid-cell.illustration-cell {
+  background: #fefcf8;
+}
+
+/* ============================================================
+   BLESSINGS / TESTIMONIALS BOARD (Tilted Note Aesthetic)
+   ============================================================ */
+.blessings-board-container {
+  width: 90vw;
+  max-width: 450px;
+  background: #FAF7F0;
+  border: 1.5px solid var(--gold);
+  border-radius: 4px;
+  padding: 1.5rem;
+  box-shadow: 0 16px 40px rgba(31, 26, 23, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  z-index: 4;
+}
+.blessings-masonry-box {
+  width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 12px;
+  scroll-behavior: smooth;
+}
+@media (max-width: 480px) {
+  .blessings-masonry-box {
+    grid-template-columns: 1fr;
+  }
+}
+.blessing-card-item {
+  background: #FFFDF9;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 2px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.04);
+  position: relative;
+  transition: transform 0.2s, box-shadow 0.2s;
+  transform: rotate(var(--rot, 0deg));
+}
+.blessing-card-item::before {
+  content: '';
+  position: absolute;
+  top: -5px; left: 50%;
+  transform: translateX(-50%);
+  width: 30px; height: 10px;
+  background: rgba(212, 175, 55, 0.25);
+  border-radius: 1px;
+}
+.blessing-card-item:hover {
+  transform: rotate(0deg) scale(1.02);
+  box-shadow: 0 10px 22px rgba(31, 26, 23, 0.08);
+  z-index: 5;
+}
+.blessing-card-header {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px dashed rgba(200, 138, 138, 0.18);
+  padding-bottom: 4px;
+}
+.blessing-card-header strong {
+  font-family: 'Fraunces', serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.blessing-card-header span {
+  font-size: 0.68rem;
+  color: var(--rose);
+  font-style: italic;
+}
+.blessing-card-body {
+  font-family: 'Caveat', cursive;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: #444;
+  padding: 4px 0;
+  text-align: left;
+}
+.blessing-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: auto;
+}
+.like-wish-btn {
+  background: var(--blush);
+  border: 1px solid rgba(200, 138, 138, 0.25);
+  color: var(--rose);
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+.like-wish-btn:hover {
+  background: var(--rose);
+  color: #fff;
+}
+
+.post-blessing-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  padding-top: 12px;
+}
+.form-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 8px;
+}
+.post-blessing-form input, .post-blessing-form textarea {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #EFECE6;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+  outline: none;
+}
+.post-blessing-form input:focus, .post-blessing-form textarea:focus {
+  border-color: var(--gold);
+}
+.post-blessing-form textarea {
+  resize: none;
+  height: 54px;
+}
+.submit-blessing-btn {
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 500;
+  border: none;
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background 0.2s;
+}
+.submit-blessing-btn:hover {
+  background: #c29f2d;
+}
+
+/* ============================================================
+   BATTLE POLL — Competitive Scoreboard Design
+   ============================================================ */
+.wedding-poll-container {
+  width: 90vw;
+  max-width: 460px;
+  background: linear-gradient(160deg, #1a1008 0%, #221508 50%, #1a0d10 100%);
+  border: 1px solid rgba(212,175,55,0.3);
+  border-radius: 12px;
+  padding: 1.8rem 1.4rem 1.4rem;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(212,175,55,0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  z-index: 4;
+  position: relative;
+  overflow: hidden;
+}
+.wedding-poll-container::before {
+  content: '';
+  position: absolute;
+  top: -40px; left: 50%; transform: translateX(-50%);
+  width: 200px; height: 80px;
+  background: radial-gradient(ellipse, rgba(212,175,55,0.12), transparent 70%);
+  pointer-events: none;
+}
+.poll-battle-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(212,175,55,0.4);
+}
+.poll-vs-badge {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Fraunces', serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(212,175,55,0.18);
+  border: 1px solid rgba(212,175,55,0.35);
+  border-radius: 50%;
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 2;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 12px rgba(212,175,55,0.25);
+}
+
+.poll-team-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 10px;
+  width: 100%;
+  position: relative;
+}
+.poll-team-card {
+  border-radius: 10px;
+  padding: 18px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.22s;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+}
+.poll-team-card::after {
+  content: 'TAP TO VOTE';
+  position: absolute;
+  bottom: 7px;
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+.poll-team-card:hover::after { opacity: 0.85; }
+.poll-team-card:hover {
+  transform: translateY(-4px) scale(1.03);
+}
+.poll-team-card.boys-side {
+  background: linear-gradient(160deg, #1c1206 0%, #2e1d08 100%);
+  border-color: rgba(245,124,0,0.28);
+  box-shadow: 0 8px 28px rgba(245,124,0,0.08), inset 0 1px 0 rgba(255,180,0,0.08);
+}
+.poll-team-card.boys-side:hover {
+  box-shadow: 0 14px 36px rgba(245,124,0,0.22), 0 0 0 1px rgba(245,124,0,0.4);
+  border-color: rgba(245,124,0,0.55);
+}
+.poll-team-card.girls-side {
+  background: linear-gradient(160deg, #1a0a10 0%, #2e0d18 100%);
+  border-color: rgba(200,138,138,0.28);
+  box-shadow: 0 8px 28px rgba(200,138,138,0.08), inset 0 1px 0 rgba(255,150,150,0.08);
+}
+.poll-team-card.girls-side:hover {
+  box-shadow: 0 14px 36px rgba(200,138,138,0.22), 0 0 0 1px rgba(200,138,138,0.5);
+  border-color: rgba(200,138,138,0.6);
+}
+.poll-team-card.voted.boys-side {
+  border-color: #F57C00;
+  box-shadow: 0 0 0 2px rgba(245,124,0,0.35), 0 10px 30px rgba(245,124,0,0.25);
+  animation: votePulse 0.5s ease-out;
+}
+.poll-team-card.voted.girls-side {
+  border-color: #C88A8A;
+  box-shadow: 0 0 0 2px rgba(200,138,138,0.4), 0 10px 30px rgba(200,138,138,0.3);
+  animation: votePulse 0.5s ease-out;
+}
+@keyframes votePulse {
+  0% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.poll-team-icon { font-size: 2rem; line-height: 1; filter: drop-shadow(0 0 8px rgba(255,255,255,0.15)); }
+.poll-team-title {
+  font-family: 'Fraunces', serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.poll-team-card.boys-side .poll-team-title { color: #FFCC80; }
+.poll-team-card.girls-side .poll-team-title { color: #FFCDD2; }
+
+.poll-team-pct {
+  font-family: 'Fraunces', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  margin: 2px 0;
+}
+.poll-team-card.boys-side .poll-team-pct { color: #FFB74D; text-shadow: 0 0 18px rgba(245,124,0,0.5); }
+.poll-team-card.girls-side .poll-team-pct { color: #EF9A9A; text-shadow: 0 0 18px rgba(200,138,138,0.5); }
+
+.poll-team-votes {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+}
+
+/* Battle bar */
+.poll-battle-bar-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.poll-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.poll-bar-label-boys { color: #FFB74D; }
+.poll-bar-label-girls { color: #EF9A9A; }
+
+.poll-battle-bar {
+  width: 100%;
+  height: 10px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+}
+.poll-fill-boys {
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(90deg, #E65100, #FF8F00, #FFB300);
+  transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 5px 0 0 5px;
+  box-shadow: 0 0 10px rgba(255,160,0,0.4);
+}
+.poll-fill-girls {
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(90deg, #880E4F, #C2185B, #E91E63);
+  transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 0 5px 5px 0;
+  box-shadow: 0 0 10px rgba(200,0,80,0.35);
+}
+.poll-total-votes {
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* ============================================================
+   PHONE GATE MODAL & ALERTS
+   ============================================================ */
+.phone-gate-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 26, 23, 0.45);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.phone-gate-modal.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.phone-gate-modal-content {
+  background: #FFFDF9;
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  padding: 1.8rem;
+  width: 90vw;
+  max-width: 360px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.phone-gate-modal-content input {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #EFECE6;
+  border-radius: 4px;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+  outline: none;
+}
+.phone-gate-modal-content input:focus {
+  border-color: var(--gold);
+}
+.close-modal {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: #888;
+}
+.close-modal:hover {
+  color: var(--rose);
+}
+
+.alert-toast {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: #1F1A17;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 30px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  z-index: 10000;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s;
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+}
+.alert-toast.visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.phone-input-wrapper {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #EFECE6;
+  border-radius: 4px;
+  overflow: hidden;
+  width: 100%;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+}
+.phone-prefix {
+  background: #EFECE6;
+  color: #555;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-right: 1px solid #EFECE6;
+  user-select: none;
+}
+.phone-input-wrapper input {
+  border: none !important;
+  flex: 1;
+  padding: 8px 10px !important;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+/* ============================================================
+   FUN FLOATING STICKERS & CHAPTER STAMPS
+   ============================================================ */
+
+/* Floating emoji stickers on the sides of each chapter */
+.fun-floaters {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+.fun-sticker {
+  position: absolute;
+  display: block;
+  animation: floatIdle 5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.12));
+  opacity: 0.85;
+  user-select: none;
+}
+
+/* Circular chapter stamp badge */
+.chapter-stamp {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-8deg);
+  background: var(--stamp-color, var(--gold));
+  color: #fff;
+  font-family: 'Fraunces', serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed rgba(255,255,255,0.6);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  animation: floatIdle 7s ease-in-out infinite alternate 1s;
+  opacity: 0.88;
+}
+
+/* Enriched scrapbook lines pattern */
+.scrapbook-bg-lines {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 27px,
+      rgba(212,175,55,0.08) 27px,
+      rgba(212,175,55,0.08) 28px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 27px,
+      rgba(212,175,55,0.04) 27px,
+      rgba(212,175,55,0.04) 28px
+    );
+}
+
+/* ============================================================
+   CINEMATIC SCROLL ANIMATION SYSTEM
+   ============================================================ */
+
+/* --- keyframes --- */
+@keyframes floatIdle {
+  0%   { transform: translateY(0px)  rotate(0deg); }
+  50%  { transform: translateY(-9px) rotate(1deg); }
+  100% { transform: translateY(4px)  rotate(-1deg); }
+}
+@keyframes pulseArrow {
+  0%   { transform: translateY(0);   opacity: 0.55; }
+  100% { transform: translateY(8px); opacity: 1; }
+}
+@keyframes swingIn {
+  0%   { transform: rotate(-18deg) translateY(-40px); opacity: 0; }
+  60%  { transform: rotate(6deg)   translateY(6px);  opacity: 1; }
+  80%  { transform: rotate(-3deg)  translateY(-2px); }
+  100% { transform: rotate(0deg)   translateY(0);    opacity: 1; }
+}
+@keyframes slideInLeft {
+  from { transform: translateX(-80px) rotate(-8deg); opacity: 0; }
+  to   { transform: translateX(0)     rotate(var(--prot, -10deg)); opacity: 1; }
+}
+@keyframes slideInRight {
+  from { transform: translateX(80px)  rotate(8deg); opacity: 0; }
+  to   { transform: translateX(0)     rotate(var(--prot, 12deg)); opacity: 1; }
+}
+@keyframes riseUp {
+  from { transform: translateY(60px) scale(0.94); opacity: 0; }
+  to   { transform: translateY(0)    scale(1);    opacity: 1; }
+}
+@keyframes popIn {
+  0%   { transform: scale(0.6) rotate(-6deg); opacity: 0; }
+  70%  { transform: scale(1.06) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1)    rotate(0deg); opacity: 1; }
+}
+@keyframes fadeSlideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes garlandDrop {
+  0%   { transform: translateY(-60px) scaleY(0.4); opacity: 0; }
+  70%  { transform: translateY(8px)   scaleY(1.05); opacity: 1; }
+  100% { transform: translateY(0)     scaleY(1);    opacity: 1; }
+}
+@keyframes shimmerGold {
+  0%,100% { box-shadow: 0 0 0 0 rgba(212,175,55,0); }
+  50%      { box-shadow: 0 0 28px 8px rgba(212,175,55,0.35); }
+}
+@keyframes burstDrop {
+  0%   { transform: translateY(0)    translateX(0)                   rotate(0deg)   scale(1);    opacity: 1; }
+  60%  { transform: translateY(55vh) translateX(calc(var(--rx,0)*80px)) rotate(180deg) scale(0.9); opacity: 0.85; }
+  100% { transform: translateY(100vh) translateX(calc(var(--rx,0)*140px)) rotate(360deg) scale(0.6); opacity: 0; }
+}
+@keyframes twinkle {
+  0%,100% { opacity: 0.3; transform: scale(0.8); }
+  50%     { opacity: 1;   transform: scale(1.2); }
+}
+
+/* --- BASE: everything starts invisible --- */
+.photo-frame,
+.photo-frame.main-frame,
+.polaroid-card,
+.glass-card,
+.paper-card,
+.wedding-envelope-card,
+.editorial-grid,
+.hanging-decor,
+.blessings-board-container,
+.wedding-poll-container,
+.blessing-card-item {
+  opacity: 0;
+}
+
+/* --- PHOTO FRAMES: scale-pop from centre --- */
+.photo-frame {
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.34,1.56,0.64,1);
+  transform: scale(0.85) translateY(30px);
+}
+.in-view .photo-frame {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* --- MAIN FRAME: golden shimmer after entering --- */
+.in-view .photo-frame.main-frame {
+  animation: shimmerGold 2.4s ease-in-out 0.8s 3;
+}
+
+/* --- POLAROID LEFT: flies in from the left, keeps its tilt --- */
+.polaroid-left {
+  --prot: -10deg;
+  animation-fill-mode: both;
+}
+.polaroid-right {
+  --prot: 12deg;
+  animation-fill-mode: both;
+}
+.in-view .polaroid-card.polaroid-left {
+  opacity: 1;
+  animation: slideInLeft 0.85s cubic-bezier(0.34,1.3,0.64,1) 0.25s both;
+}
+.in-view .polaroid-card.polaroid-right {
+  opacity: 1;
+  animation: slideInRight 0.85s cubic-bezier(0.34,1.3,0.64,1) 0.45s both;
+}
+/* keep idle float after they land */
+.in-view .polaroid-card.polaroid-left  { animation: slideInLeft  0.85s cubic-bezier(0.34,1.3,0.64,1) 0.25s both, floatIdle 6s ease-in-out 1.2s infinite alternate; }
+.in-view .polaroid-card.polaroid-right { animation: slideInRight 0.85s cubic-bezier(0.34,1.3,0.64,1) 0.45s both, floatIdle 6s ease-in-out 1.5s infinite alternate; }
+
+/* --- HANGING DECOR: drops in from the top --- */
+.hanging-decor {
+  transition: opacity 0.5s ease;
+  transform-origin: top center;
+}
+.in-view .hanging-decor {
+  opacity: 1;
+  animation: garlandDrop 1s cubic-bezier(0.34,1.2,0.64,1) 0.1s both;
+}
+
+/* --- GLASS / PAPER CARDS: rise up with slight spring --- */
+.glass-card, .paper-card {
+  transition: opacity 0.6s ease, transform 0.95s cubic-bezier(0.34,1.3,0.64,1);
+  transform: translateY(55px) rotate(var(--rot, 0deg));
+}
+.in-view .glass-card,
+.in-view .paper-card {
+  opacity: 1;
+  transform: translateY(0) rotate(var(--rot, 0deg));
+  transition-delay: 0.35s;
+}
+
+/* --- WEDDING ENVELOPE: pop-in with gold border shimmer --- */
+.wedding-envelope-card {
+  transition: opacity 0.7s ease, transform 1s cubic-bezier(0.34,1.4,0.64,1);
+  transform: scale(0.8) translateY(40px);
+}
+.in-view .wedding-envelope-card {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  animation: shimmerGold 2s ease-in-out 0.9s 2;
+}
+
+/* --- EDITORIAL GRID: stagger each cell --- */
+.editorial-grid {
+  transition: opacity 0.5s ease;
+  transform: none;
+}
+.in-view .editorial-grid {
+  opacity: 1;
+}
+.editorial-grid .grid-cell {
+  opacity: 0;
+  transform: translateY(40px) scale(0.96);
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.34,1.2,0.64,1);
+}
+.in-view .editorial-grid .grid-cell:nth-child(1) { opacity:1; transform:translateY(0) scale(1); transition-delay: 0.05s; }
+.in-view .editorial-grid .grid-cell:nth-child(2) { opacity:1; transform:translateY(0) scale(1); transition-delay: 0.15s; }
+.in-view .editorial-grid .grid-cell:nth-child(3) { opacity:1; transform:translateY(0) scale(1); transition-delay: 0.25s; }
+.in-view .editorial-grid .grid-cell:nth-child(4) { opacity:1; transform:translateY(0) scale(1); transition-delay: 0.35s; }
+.in-view .editorial-grid .grid-cell:nth-child(5) { opacity:1; transform:translateY(0) scale(1); transition-delay: 0.45s; }
+.in-view .editorial-grid .grid-cell:nth-child(6) { opacity:1; transform:translateY(0) scale(1); transition-delay: 0.55s; }
+
+/* --- BLESSINGS / POLL: rise up --- */
+.blessings-board-container,
+.wedding-poll-container {
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.34,1.2,0.64,1);
+  transform: translateY(50px);
+}
+.in-view .blessings-board-container,
+.in-view .wedding-poll-container {
+  opacity: 1;
+  transform: translateY(0);
+}
+.in-view .blessings-board-container { transition-delay: 0.1s; }
+.in-view .wedding-poll-container    { transition-delay: 0.3s; }
+
+/* --- BLESSING CARDS: pop in one by one --- */
+.blessing-card-item {
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.34,1.3,0.64,1);
+  transform: scale(0.88) rotate(var(--rot,0deg));
+}
+.in-view .blessing-card-item {
+  opacity: 1;
+  transform: scale(1) rotate(var(--rot,0deg));
+}
+
+/* --- PARALLAX BACKGROUND LAYER --- */
+.layer.bg {
+  will-change: transform;
+  transform: translateY(calc((var(--scroll-progress, 0.5) - 0.5) * -60px)) scale(1.06);
+}
+/* NOTE: decor-back gets NO transform so child positions aren't broken */
+
+/* --- CHAT BUBBLES animate in staggered --- */
+.bubble {
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.34,1.3,0.64,1);
+}
+.in-view .bubble {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.in-view .bubble-1 { transition-delay: 0.2s; }
+.in-view .bubble-2 { transition-delay: 0.55s; }
+.in-view .bubble-3 { transition-delay: 0.9s; }
+
+/* --- SPARKLES pulse continuously --- */
+.sparkle { animation: twinkle 2.8s ease-in-out infinite; }
+
+/* --- POLL TEAM CARDS: fly in from sides --- */
+.poll-team-card {
+  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.34,1.3,0.64,1);
+  transform: scale(0.8);
+  opacity: 0;
+}
+.in-view .poll-team-card { opacity: 1; transform: scale(1); }
+.in-view .poll-team-card.boys-side { transition-delay: 0.1s; }
+.in-view .poll-team-card.girls-side { transition-delay: 0.3s; }
+
+/* hover micro-interactions */
+.poll-team-card:hover { transform: scale(1.04) translateY(-4px) !important; }
+.polaroid-card:hover  { filter: brightness(1.05); }
+.photo-frame:hover    { transform: scale(1.02) !important; transition: transform 0.3s ease !important; }
+
+/* ============================================================
+   MAGAZINE LAYOUT SYSTEM
+   ============================================================ */
+
+/* Chapter banner strip — cinematic full-width header */
+.mag-strip {
+  position: relative;
+  width: 100%;
+  padding: 2.2rem 1.4rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+.mag-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--strip-bg, linear-gradient(135deg, rgba(212,175,55,0.18) 0%, rgba(212,175,55,0.04) 100%));
+  z-index: 0;
+}
+/* Giant ghost chapter number in background */
+.mag-strip-num {
+  position: absolute;
+  right: -0.1em;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Fraunces', serif;
+  font-size: 7rem;
+  font-weight: 900;
+  color: var(--strip-color, var(--gold));
+  opacity: 0.09;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
+}
+.mag-strip-eyebrow {
+  position: relative;
+  z-index: 1;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--strip-color, var(--gold));
+  opacity: 0.8;
+}
+.mag-strip-title {
+  position: relative;
+  z-index: 1;
+  font-family: 'Fraunces', serif;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.mag-strip-rule {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.mag-strip-rule::before,
+.mag-strip-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--strip-color, var(--gold));
+  opacity: 0.35;
+}
+.mag-strip-rule span {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--strip-color, var(--gold));
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* Pull quote block */
+.pull-quote {
+  position: relative;
+  z-index: 4;
+  width: 90vw;
+  max-width: 400px;
+  border-left: 3px solid var(--gold);
+  padding: 0.9rem 1.2rem;
+  font-family: 'Fraunces', serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink);
+  background: rgba(212,175,55,0.06);
+  border-radius: 0 6px 6px 0;
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 0.8s ease 0.5s, transform 0.8s cubic-bezier(0.34,1.2,0.64,1) 0.5s;
+}
+.in-view .pull-quote {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Horizontal photo scroll strip */
+.photo-scroll-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 16px 18px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  width: 100%;
+  z-index: 4;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.8s ease 0.2s, transform 0.9s cubic-bezier(0.34,1.2,0.64,1) 0.2s;
+}
+.photo-scroll-strip::-webkit-scrollbar { display: none; }
+.in-view .photo-scroll-strip {
+  opacity: 1;
+  transform: translateX(0);
+}
+.photo-scroll-strip .strip-photo {
+  flex-shrink: 0;
+  width: 140px;
+  height: 180px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 3px solid #fff;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  transition: transform 0.3s ease;
+}
+.photo-scroll-strip .strip-photo:hover {
+  transform: scale(1.04) rotate(1deg);
+}
+.photo-scroll-strip .strip-caption {
+  flex-shrink: 0;
+  width: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Caveat', cursive;
+  font-size: 1.05rem;
+  color: var(--rose);
+  text-align: center;
+  padding: 0 8px;
+  line-height: 1.3;
+}
+
+/* Chapter tag pill */
+.chapter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--tag-bg, rgba(212,175,55,0.12));
+  border: 1px solid var(--tag-border, rgba(212,175,55,0.3));
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tag-color, var(--gold));
+  z-index: 4;
+  position: relative;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.5s ease 0.1s, transform 0.5s cubic-bezier(0.34,1.4,0.64,1) 0.1s;
+}
+.in-view .chapter-tag { opacity: 1; transform: scale(1); }
+
+/* Magazine separator stripe between chapter elements */
+.mag-divider {
+  width: 90vw;
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 4;
+  position: relative;
+  margin: 0.2rem 0;
+}
+.mag-divider::before,
+.mag-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.4;
+}
+.mag-divider-icon {
+  font-size: 0.85rem;
+  opacity: 0.5;
+}
+
+/* --- MAG STRIP: slides down from above when section enters view --- */
+.mag-strip {
+  opacity: 0;
+  transform: translateY(-45px);
+  transition: opacity 0.65s ease, transform 0.85s cubic-bezier(0.34,1.3,0.64,1);
+}
+.in-view .mag-strip {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* mag-strip title cascades in 250ms after strip */
+.mag-strip .mag-strip-title {
+  opacity: 0;
+  transform: translateX(-24px);
+  transition: opacity 0.75s ease 0.28s, transform 0.85s cubic-bezier(0.34,1.2,0.64,1) 0.28s;
+}
+.in-view .mag-strip .mag-strip-title {
+  opacity: 1;
+  transform: translateX(0);
+}
+/* rule fades in last */
+.mag-strip .mag-strip-rule {
+  opacity: 0;
+  transition: opacity 0.65s ease 0.55s;
+}
+.in-view .mag-strip .mag-strip-rule {
+  opacity: 1;
+}
+
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Toast notification bar -->
+<div class="alert-toast" id="alertToast">Toast Message</div>
+
+<!-- Phone Gate Modal popup for Voting -->
+<div class="phone-gate-modal" id="phoneGateModal">
+  <div class="phone-gate-modal-content">
+    <span class="close-modal" id="closePhoneModal">&times;</span>
+    <h3 style="font-family:'Fraunces', serif; color:var(--ink); font-size:1.3rem;">Wedding Battle! 🗳️</h3>
+    <p style="font-size:0.8rem; color:#666;">Please enter your name and phone number to lock in your vote!</p>
+    <form id="phoneModalForm" onsubmit="return false;" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+      <input type="text" id="voterName" placeholder="Your Name" required>
+      <div class="phone-input-wrapper">
+        <span class="phone-prefix">+91</span>
+        <input type="tel" id="voterPhone" placeholder="Mobile Number (10 digits)" pattern="[0-9]{10}" maxlength="10" required>
+      </div>
+      <button type="submit" class="submit-blessing-btn" style="margin-top:6px; padding:10px;">CAST VOTE</button>
+    </form>
+  </div>
+</div>
+
+<!-- Thread navigation thread line -->
+<div class="thread" aria-hidden="true">
+  <div class="thread-track"></div>
+  <div class="thread-fill" id="threadFill"></div>
+  <div class="thread-blooms" id="threadBlooms"></div>
+</div>
+
+<main id="story">
+
+  <!-- ==========================================
+       HERO COVER (Collage with Background Photo)
+       ========================================== -->
+  <section class="scene" id="hero" data-theme="hero">
+    <!-- Smart loading chain for Background image -->
+    <div class="layer bg" 
+         data-bg="images/hero/bg/background.jpg" 
+         data-alt-bg="images/hero/bg/91e0f4f1bc26f79ccab8fdfa56ca4cf4.jpg" 
+         data-alt-bg-2="images/hero/bg/images.jpg" 
+         data-fallback="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1200&q=80"></div>
+    
+    <div class="layer decor-back">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="sparkle s1">✦</span>
+      <span class="sparkle s2">✦</span>
+      <span class="sparkle s3">✧</span>
+    </div>
+
+    <!-- Hanging Floral Decor (Jasmine vines & Marigolds) -->
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="56" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="74" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="92" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="25" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="50" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="75" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="100" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="125" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="150" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="175" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="200" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="225" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="250" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="275" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="300" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="325" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="350" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="375" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+      </svg>
+      <svg class="floral-vine-string" style="right: 4%; height: 140px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="56" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="74" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="92" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+    </div>
+    
+    <div class="hero-invite-container">
+      <!-- Polaroid Couple Frame (Structured to sit centered) -->
+      <div class="photo-frame frame-square main-frame" style="box-shadow: 0 16px 40px rgba(0,0,0,0.15); border-color: var(--gold); background: #fff; width: 62vw; max-width: 240px; pointer-events:auto; z-index:5;" data-caption="Nayan & Kudrat">
+        <img src="images/hero/couple/couple.png" 
+             data-alt-src="images/hero/couple/couple.jpg"
+             data-fallback="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80" 
+             alt="Nayan and Kudrat" 
+             style="animation: none;">
+      </div>
+      
+      <!-- Premium Wedding envelope frame card -->
+      <div class="wedding-envelope-card">
+        <p class="eyebrow script-line" style="font-size: 1.4rem; color: var(--gold);">Shubh Vivah</p>
+        <h1 class="display hero-title" style="color:var(--ink); font-size: 2.8rem; margin: 4px 0;">Ever Since</h1>
+        <p class="body-line" style="font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.18em; opacity: 0.85;">A Cinematic Love Story Invitation</p>
+        <p class="scroll-cue" style="color: var(--rose); margin-top: 10px; font-weight: 500;">
+          scroll to begin <span style="display:inline-block; animation: pulseArrow 1s infinite alternate;">↓</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 1: FIRST MEETING
+       ========================================== -->
+  <section class="scene memory-scene" id="first-meeting" data-theme="coffee">
+    <!-- Magazine Chapter Banner -->
+    <div class="mag-strip" style="--strip-color:#B5651D; --strip-bg:linear-gradient(135deg,rgba(181,101,29,0.12),rgba(212,175,55,0.04))">
+      <span class="mag-strip-num">1</span>
+      <span class="mag-strip-eyebrow">Chapter One &bull; The Beginning</span>
+      <h2 class="mag-strip-title">First<br>Meeting</h2>
+      <div class="mag-strip-rule"><span>☕ &nbsp; est. the day it all started &nbsp; ☕</span></div>
+    </div>
+    <div class="layer bg"></div> 
+    
+    <div class="layer decor-back">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="delicate-lace-border lace-bottom"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <div class="watercolor-blot"></div>
+    </div>
+    
+    <!-- Hanging Floral Decor -->
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="50" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="150" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="250" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+      </svg>
+    </div>
+    
+    <div class="camera-container" style="min-height: 380px;">
+      <!-- Main Photo Frame -->
+      <div class="photo-frame frame-square main-frame" data-caption="Two cups, one long afternoon">
+        <img src="images/first-meeting/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=500&q=80" alt="First Meeting">
+      </div>
+      
+      <!-- Polaroid Left -->
+      <div class="polaroid-card polaroid-left" data-caption="Moments">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/first-meeting/photos/photo2.jpg" data-fallback="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=300&q=80" alt="Meeting 2">
+          </div>
+          <div class="polaroid-back">Walking into the cafe... ☕</div>
+        </div>
+      </div>
+      
+      <!-- Polaroid Right -->
+      <div class="polaroid-card polaroid-right" data-caption="Smiles">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/first-meeting/photos/photo3.jpg" data-fallback="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=300&q=80" alt="Meeting 3">
+          </div>
+          <div class="polaroid-back">You looked so elegant. ❤️</div>
+        </div>
+      </div>
+      
+      <div class="layer decor-mid">
+        <svg class="cup-midground tc-fg cup-element" id="coffeeCup" viewBox="0 0 100 100" style="width: 50px; height: 50px; fill: none; stroke: var(--gold); stroke-width: 3;">
+          <path d="M20,40 L80,40 C80,70 65,80 50,80 C35,80 20,70 20,40 Z"/>
+          <path d="M80,45 C90,45 92,60 80,60"/>
+          <path d="M15,85 L85,85" stroke-width="2"/>
+          <path class="cup-fill-level" d="M22,46 L78,46 C78,68 64,76 50,76 C36,76 22,68 22,46 Z" fill="var(--rose)" stroke="none"/>
+        </svg>
+      </div>
+    </div>
+    
+    <div class="receipt-fg" id="loveReceipt" style="margin-top: -1rem; z-index:4;">
+      <span>Our First Bill</span>
+      <em>Click to expand receipt</em>
+      <div class="bill-details">
+        QTY  ITEM  COST<br>
+        -----------------<br>
+        2  Hot Coffee  $8.00<br>
+        1  Aesthetic glances $0.00<br>
+        1  Shy smiles  PRICELESS<br>
+        -----------------<br>
+        TOTAL: A beautiful start.
+      </div>
+    </div>
+    
+    <!-- Fun floating stickers for Chapter 1 -->
+    <div class="fun-floaters" aria-hidden="true">
+      <span class="fun-sticker" style="top:12%;left:6%;font-size:2rem;animation-delay:0s">☕</span>
+      <span class="fun-sticker" style="top:28%;right:7%;font-size:1.6rem;animation-delay:0.6s">💛</span>
+      <span class="fun-sticker" style="bottom:22%;left:9%;font-size:1.4rem;animation-delay:1.2s">✨</span>
+      <span class="fun-sticker" style="bottom:30%;right:6%;font-size:1.8rem;animation-delay:0.3s">🌸</span>
+      <span class="chapter-stamp">Ch.1</span>
+    </div>
+
+    <blockquote class="pull-quote">"Two cups, one small table, and a conversation that outlasted the coffee."</blockquote>
+    <div class="glass-card">
+      <p class="chapter-num script-line">Chapter One</p>
+      <p class="body-line">The moment everything quietly changed.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 2: FIRST CONVERSATION
+       ========================================== -->
+  <section class="scene memory-scene" id="conversation" data-theme="chat">
+    <!-- Magazine Chapter Banner -->
+    <div class="mag-strip" style="--strip-color:#C2185B; --strip-bg:linear-gradient(135deg,rgba(194,24,91,0.10),rgba(233,30,99,0.03))">
+      <span class="mag-strip-num">2</span>
+      <span class="mag-strip-eyebrow">Chapter Two &bull; Late Nights</span>
+      <h2 class="mag-strip-title">The<br>Texts</h2>
+      <div class="mag-strip-rule"><span>💬 &nbsp; every bubble a heartbeat &nbsp; 💬</span></div>
+    </div>
+    <div class="layer bg"></div> 
+    
+    <div class="layer decor-back">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="delicate-lace-border lace-bottom"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <div class="watercolor-blot gold-tint"></div>
+    </div>
+    
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="100" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="300" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+      </svg>
+    </div>
+    
+    <div class="camera-container" style="min-height: 380px;">
+      <!-- Main Photo Frame -->
+      <div class="photo-frame frame-tall main-frame" data-caption="Hoping you'd text first">
+        <img src="images/conversation/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=500&q=80" alt="First Conversation">
+      </div>
+      
+      <!-- Polaroid Left -->
+      <div class="polaroid-card polaroid-left" data-caption="Cozy">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/conversation/photos/photo2.jpg" data-fallback="https://images.unsplash.com/photo-1518156677180-95a2893f3e9f?auto=format&fit=crop&w=300&q=80" alt="Chat 2">
+          </div>
+          <div class="polaroid-back">Texting under blankets. 📱</div>
+        </div>
+      </div>
+      
+      <!-- Polaroid Right -->
+      <div class="polaroid-card polaroid-right" data-caption="Night Chat">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/conversation/photos/photo3.jpg" data-fallback="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=300&q=80" alt="Chat 3">
+          </div>
+          <div class="polaroid-back">Talking till sunrise. 🌅</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="chat-thread-fg" id="chatThread" style="z-index: 4;">
+      <div class="bubble bubble-in bubble-1">hey! it was really nice meeting you today</div>
+      <div class="bubble bubble-out bubble-2">honestly i was hoping you'd text first</div>
+      <div class="bubble bubble-in bubble-3">so... coffee again sometime?</div>
+      <div class="typing-dots" id="chatTypingTrigger"><span></span><span></span><span></span></div>
+    </div>
+    
+    <!-- Fun floating stickers for Chapter 2 -->
+    <div class="fun-floaters" aria-hidden="true">
+      <span class="fun-sticker" style="top:10%;left:5%;font-size:1.8rem;animation-delay:0.2s">📱</span>
+      <span class="fun-sticker" style="top:35%;right:6%;font-size:1.5rem;animation-delay:0.8s">💬</span>
+      <span class="fun-sticker" style="bottom:25%;left:8%;font-size:1.6rem;animation-delay:1s">🌙</span>
+      <span class="fun-sticker" style="bottom:18%;right:8%;font-size:1.4rem;animation-delay:0.4s">⭐</span>
+      <span class="chapter-stamp" style="--stamp-color:#E91E63">Ch.2</span>
+    </div>
+
+    <blockquote class="pull-quote">"Every reply was an excuse to stay up a little later."</blockquote>
+    <div class="glass-card">
+      <p class="chapter-num script-line">Chapter Two</p>
+      <p class="date-stamp">Tuesday, 11:47 PM</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 3: FIRST DATE
+       ========================================== -->
+  <section class="scene memory-scene" id="first-date" data-theme="funny">
+    <!-- Magazine Chapter Banner -->
+    <div class="mag-strip" style="--strip-color:#E65100; --strip-bg:linear-gradient(135deg,rgba(230,81,0,0.10),rgba(255,111,0,0.03))">
+      <span class="mag-strip-num">3</span>
+      <span class="mag-strip-eyebrow">Chapter Three &bull; Butterflies</span>
+      <h2 class="mag-strip-title">First<br>Date</h2>
+      <div class="mag-strip-rule"><span>😂 &nbsp; the laugh that gave it away &nbsp; 😂</span></div>
+    </div>
+    <div class="layer bg"></div> 
+    
+    <div class="layer decor-back">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="delicate-lace-border lace-bottom"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <div class="camera-flash-overlay"></div>
+      <span class="haha-badge h-bd-1">HAHA</span>
+      <span class="haha-badge h-bd-2">LOL</span>
+    </div>
+    
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="150" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="250" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+      </svg>
+    </div>
+    
+    <div class="camera-container" style="min-height: 380px;">
+      <!-- Main Polaroid Frame -->
+      <div class="photo-frame frame-square main-frame polaroid-develop" data-caption="The jokes only we understood" style="border-width: 6px; box-shadow: 0 15px 30px rgba(0,0,0,0.15); background:#fff;">
+        <img src="images/first-date/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=500&q=80" alt="First Date">
+      </div>
+      
+      <!-- Polaroid Left -->
+      <div class="polaroid-card polaroid-left" id="polFirstDate1">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/first-meeting/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=300&q=80" alt="Date memory 1">
+          </div>
+          <div class="polaroid-back">We talked about favorite books for hours... 📖</div>
+        </div>
+      </div>
+      
+      <!-- Polaroid Right -->
+      <div class="polaroid-card polaroid-right" id="polFirstDate2">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/conversation/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=300&q=80" alt="Date memory 2">
+          </div>
+          <div class="polaroid-back">You snorted when you laughed! It was cute. 😄</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Fun floating stickers for Chapter 3 -->
+    <div class="fun-floaters" aria-hidden="true">
+      <span class="fun-sticker" style="top:8%;left:5%;font-size:2rem;animation-delay:0s">🎭</span>
+      <span class="fun-sticker" style="top:30%;right:5%;font-size:1.8rem;animation-delay:0.5s">😂</span>
+      <span class="fun-sticker" style="bottom:28%;left:7%;font-size:1.5rem;animation-delay:1.1s">🍿</span>
+      <span class="fun-sticker" style="bottom:20%;right:7%;font-size:1.6rem;animation-delay:0.7s">💫</span>
+      <span class="chapter-stamp" style="--stamp-color:#FF6F00">Ch.3</span>
+    </div>
+
+    <blockquote class="pull-quote">"The jokes only we understood. The laugh that turned into a snort."</blockquote>
+    <div class="paper-card">
+      <p class="chapter-num script-line">Chapter Three</p>
+      <p class="body-line">A night neither of us wanted to end.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 4: TRIPS
+       ========================================== -->
+  <section class="scene memory-scene" id="trips" data-theme="roadtrip">
+    <!-- Magazine Chapter Banner -->
+    <div class="mag-strip" style="--strip-color:#0277BD; --strip-bg:linear-gradient(135deg,rgba(2,119,189,0.10),rgba(2,136,209,0.03))">
+      <span class="mag-strip-num">4</span>
+      <span class="mag-strip-eyebrow">Chapter Four &bull; Open Roads</span>
+      <h2 class="mag-strip-title">Trips &amp;<br>Sunsets</h2>
+      <div class="mag-strip-rule"><span>🌅 &nbsp; windows down, hearts open &nbsp; 🌅</span></div>
+    </div>
+    <div class="layer bg" data-bg="images/trips/bg/background.jpg" data-fallback="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"></div>
+    
+    <div class="layer decor-back">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="delicate-lace-border lace-bottom"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <svg class="mountains-bg" viewBox="0 0 400 100" preserveAspectRatio="none">
+        <polygon points="0,100 60,35 120,100" fill="rgba(156,123,104,0.35)"></polygon>
+        <polygon points="90,100 170,20 250,100" fill="rgba(156,123,104,0.5)"></polygon>
+      </svg>
+      <span class="sun-sunset"></span>
+    </div>
+    
+    <!-- Hanging Floral Decor -->
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="56" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="74" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="200" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+      </svg>
+    </div>
+
+    <!-- Asymmetrical Grid layout (4 images/photo blocks in grid) -->
+    <div class="editorial-grid" style="margin-bottom: 0.5rem; pointer-events: auto;">
+      <div class="grid-cell span-12 text-cell" style="padding: 1.5rem 0.5rem; background: #fff;">
+        <h2 style="font-family: 'Fraunces', serif; text-transform: uppercase; font-size: 1.8rem; letter-spacing: 0.1em; color:var(--vermillion);">Love Birds</h2>
+        <span class="script-line" style="font-size: 1.1rem; color: var(--rose);">our travel scrap notes</span>
+      </div>
+      
+      <!-- Grid Image 1 -->
+      <div class="grid-cell span-6 photo-cell" data-caption="The Winding Roads" id="tripsPhotoGrid1">
+        <img src="images/trips/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=400&q=80" alt="Road Trip Photo">
+      </div>
+      
+      <!-- Grid Image 2 -->
+      <div class="grid-cell span-6 photo-cell" data-caption="Travel Scenic" id="tripsPhotoGrid2">
+        <img src="images/trips/photos/photo2.jpg" data-fallback="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80" alt="Scenic dunes">
+      </div>
+      
+      <!-- Grid Image 3 -->
+      <div class="grid-cell span-6 photo-cell" data-caption="Sunset dunes" id="tripsPhotoGrid3">
+        <img src="images/trips/photos/photo3.jpg" data-fallback="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=400&q=80" alt="Sunset beach">
+      </div>
+      
+      <!-- Grid Image 4: couple cutout -->
+      <div class="grid-cell span-6 photo-cell contain" data-caption="Beach couple" id="tripsPhotoGrid4" style="background:#fff;">
+        <img src="images/trips/couple/couple.png" data-fallback="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80" alt="Beach Photo">
+      </div>
+    </div>
+    
+    <div class="layer decor-mid">
+      <div class="map-mid map-unfold"></div>
+    </div>
+    
+    <div class="layer decor-fore">
+      <div class="road-line-fg">
+        <span class="car-fg car-drive">
+          <svg viewBox="0 0 100 40" style="width: 50px; fill: var(--rose);">
+            <path d="M10,25 L15,12 L55,12 L65,22 L90,22 L95,30 L5,30 Z"/>
+            <circle cx="22" cy="30" r="6" fill="#1F1A17"/>
+            <circle cx="78" cy="30" r="6" fill="#1F1A17"/>
+          </svg>
+        </span>
+      </div>
+      
+      <svg class="location-pin-fg" id="coordinatesTrigger" viewBox="0 0 100 100" style="width: 28px; fill: var(--vermillion); pointer-events:auto; cursor:pointer;">
+        <path d="M50,10 C30,10 15,25 15,45 C15,70 50,90 50,90 C50,90 85,70 85,45 C85,25 70,10 50,10 Z M50,55 C42,55 35,48 35,40 C35,32 42,25 50,25 C58,25 65,32 65,40 C65,48 58,55 50,55 Z"/>
+      </svg>
+    </div>
+    
+    <!-- Fun floating stickers for Chapter 4 -->
+    <div class="fun-floaters" aria-hidden="true">
+      <span class="fun-sticker" style="top:10%;left:5%;font-size:2rem;animation-delay:0.1s">🗺️</span>
+      <span class="fun-sticker" style="top:32%;right:5%;font-size:1.7rem;animation-delay:0.7s">🌅</span>
+      <span class="fun-sticker" style="bottom:26%;left:7%;font-size:1.5rem;animation-delay:1.3s">🌊</span>
+      <span class="fun-sticker" style="bottom:16%;right:7%;font-size:1.8rem;animation-delay:0.4s">🏔️</span>
+      <span class="chapter-stamp" style="--stamp-color:#0277BD">Ch.4</span>
+    </div>
+
+    <blockquote class="pull-quote">"Windows down, salt air, tired feet — a roadmap to the sunsets we didn't want to leave."</blockquote>
+    <div class="glass-card">
+      <p class="chapter-num script-line">Chapter Four</p>
+      <p class="body-line">Every destination just an excuse to be together.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 5: CHALLENGES
+       ========================================== -->
+  <section class="scene memory-scene" id="challenges" data-theme="fight">
+    <!-- Magazine Chapter Banner -->
+    <div class="mag-strip" style="--strip-color:#5C6BC0; --strip-bg:linear-gradient(135deg,rgba(92,107,192,0.10),rgba(92,107,192,0.03))">
+      <span class="mag-strip-num">5</span>
+      <span class="mag-strip-eyebrow">Chapter Five &bull; Storms</span>
+      <h2 class="mag-strip-title">Heart<br>Aches</h2>
+      <div class="mag-strip-rule"><span>🌈 &nbsp; every storm ends in colour &nbsp; 🌈</span></div>
+    </div>
+    <div class="layer bg"></div> 
+    
+    <div class="layer decor-back" id="challengesBackTrigger">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="delicate-lace-border lace-bottom"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <div class="rain-back rain-streaks" data-spawn="rain" data-count="18"></div>
+      <div class="lightning-flash" id="lightningFlash"></div>
+    </div>
+    
+    <!-- Hanging Floral Decor -->
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="50" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="150" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+      </svg>
+    </div>
+    
+    <div class="camera-container" style="min-height: 380px;">
+      <!-- Main Photo Frame -->
+      <div class="photo-frame frame-square dim main-frame" data-caption="Quiet reconciliation">
+        <img src="images/challenges/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1484820540004-14229fe36ca4?auto=format&fit=crop&w=500&q=80" alt="Challenges">
+      </div>
+      
+      <!-- Polaroid Left -->
+      <div class="polaroid-card polaroid-left" data-caption="Stormy">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/challenges/photos/photo2.jpg" data-fallback="https://images.unsplash.com/photo-1437419764061-2473afe69fc2?auto=format&fit=crop&w=300&q=80" alt="Storm 2">
+          </div>
+          <div class="polaroid-back">Tough days... ⛈️</div>
+        </div>
+      </div>
+      
+      <!-- Polaroid Right -->
+      <div class="polaroid-card polaroid-right" data-caption="Reconcile">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/challenges/photos/photo3.jpg" data-fallback="https://images.unsplash.com/photo-1484820540004-14229fe36ca4?auto=format&fit=crop&w=300&q=80" alt="Storm 3">
+          </div>
+          <div class="polaroid-back">But we chose love. ❤️</div>
+        </div>
+      </div>
+      
+      <div class="layer decor-mid">
+        <svg class="umbrella-mid umbrella-slide" id="umbrellaTrigger" viewBox="0 0 100 100" style="position:absolute; top:8%; left:50%; width:64px; fill:none; stroke:var(--gold); stroke-width:3;">
+          <path d="M10,50 Q50,15 90,50 Z M10,50 L90,50" stroke-width="1.5"/>
+          <path d="M50,50 L50,85 C50,90 55,90 55,85" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+    
+    <!-- Fun floating stickers for Chapter 5 -->
+    <div class="fun-floaters" aria-hidden="true">
+      <span class="fun-sticker" style="top:10%;left:5%;font-size:1.8rem;animation-delay:0.2s">⛈️</span>
+      <span class="fun-sticker" style="top:30%;right:6%;font-size:1.5rem;animation-delay:0.9s">💙</span>
+      <span class="fun-sticker" style="bottom:28%;left:8%;font-size:1.6rem;animation-delay:1.4s">🌈</span>
+      <span class="fun-sticker" style="bottom:18%;right:7%;font-size:1.4rem;animation-delay:0.5s">🕊️</span>
+      <span class="chapter-stamp" style="--stamp-color:#5C6BC0">Ch.5</span>
+    </div>
+
+    <blockquote class="pull-quote">"Raised voices, then quiet. Then, somehow, softer again."</blockquote>
+    <div class="glass-card">
+      <p class="chapter-num script-line">Chapter Five</p>
+      <p class="body-line">Love that bends but never breaks.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 6: FAMILY
+       ========================================== -->
+  <section class="scene memory-scene" id="family" data-theme="parents">
+    <!-- Magazine Chapter Banner -->
+    <div class="mag-strip" style="--strip-color:#2E7D32; --strip-bg:linear-gradient(135deg,rgba(46,125,50,0.10),rgba(46,125,50,0.03))">
+      <span class="mag-strip-num">6</span>
+      <span class="mag-strip-eyebrow">Chapter Six &bull; Blessings</span>
+      <h2 class="mag-strip-title">Meeting<br>Family</h2>
+      <div class="mag-strip-rule"><span>🏡 &nbsp; where love gets roots &nbsp; 🏡</span></div>
+    </div>
+    <div class="layer bg"></div> 
+    
+    <div class="layer decor-back">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="delicate-lace-border lace-bottom"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <div class="parents-house-bg">
+        <span class="house-window"></span>
+        <span class="house-door door-left"></span>
+        <span class="house-door door-right"></span>
+      </div>
+    </div>
+    
+    <!-- Hanging Floral Decor -->
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="50" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="150" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+      </svg>
+    </div>
+
+    <!-- Editorial Grid with 3 family photos -->
+    <div class="editorial-grid" style="margin-bottom: 0.5rem; pointer-events: auto;">
+      <div class="grid-cell span-6 text-cell" style="font-size: 0.95rem; font-style: italic; font-weight:400; padding: 1.2rem;">
+        <p>"Sweaty palms, nervous smiles, and parent approvals."</p>
+      </div>
+      
+      <div class="grid-cell span-6 illustration-cell">
+        <svg viewBox="0 0 100 100" style="width: 46px; fill: none; stroke: var(--gold); stroke-width: 2;">
+          <path d="M20,80 Q50,70 80,20" />
+          <circle cx="80" cy="20" r="5" fill="var(--blush)" />
+        </svg>
+      </div>
+      
+      <!-- Family Photo 1 -->
+      <div class="grid-cell span-12 photo-cell photo-slide-out" data-caption="Meeting the Parents">
+        <img src="images/family/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=500&q=80" alt="Family 1">
+      </div>
+      
+      <!-- Family Photo 2 -->
+      <div class="grid-cell span-6 photo-cell" data-caption="Sweet moments">
+        <img src="images/family/photos/photo2.jpg" data-fallback="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=300&q=80" alt="Family 2">
+      </div>
+      
+      <!-- Family Photo 3 -->
+      <div class="grid-cell span-6 photo-cell" data-caption="Cozy dinner">
+        <img src="images/family/photos/photo3.jpg" data-fallback="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=300&q=80" alt="Family 3">
+      </div>
+    </div>
+    
+    <div class="layer decor-fore">
+      <div class="teacups-fg lights-warm">
+        <svg class="tc-fg tc-l teacup-steam-rise" id="cupParentsLeft" viewBox="0 0 100 100" style="width: 32px; height: 32px; fill: none; stroke: var(--gold); stroke-width: 3;">
+          <path d="M20,50 L80,50 C80,75 70,80 50,80 C30,80 20,75 20,50 Z"/>
+          <path d="M80,55 C88,55 90,65 80,68"/>
+        </svg>
+        <svg class="tc-fg tc-r teacup-steam-rise" id="cupParentsRight" viewBox="0 0 100 100" style="width: 32px; height: 32px; fill: none; stroke: var(--gold); stroke-width: 3;">
+          <path d="M20,50 L80,50 C80,75 70,80 50,80 C30,80 20,75 20,50 Z"/>
+          <path d="M80,55 C88,55 90,65 80,68"/>
+        </svg>
+      </div>
+    </div>
+    
+    <!-- Fun floating stickers for Chapter 6 -->
+    <div class="fun-floaters" aria-hidden="true">
+      <span class="fun-sticker" style="top:8%;left:5%;font-size:1.9rem;animation-delay:0s">🏡</span>
+      <span class="fun-sticker" style="top:28%;right:6%;font-size:1.6rem;animation-delay:0.6s">🍵</span>
+      <span class="fun-sticker" style="bottom:26%;left:7%;font-size:1.5rem;animation-delay:1.2s">💐</span>
+      <span class="fun-sticker" style="bottom:16%;right:7%;font-size:1.7rem;animation-delay:0.3s">✨</span>
+      <span class="chapter-stamp" style="--stamp-color:#2E7D32">Ch.6</span>
+    </div>
+
+    <blockquote class="pull-quote">"Nervous hands, warm tea, and a door that opened wider than expected."</blockquote>
+    <div class="glass-card">
+      <p class="chapter-num script-line">Chapter Six</p>
+      <p class="body-line">Two families, one big yes.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 7: WEDDING PREPARATION
+       ========================================== -->
+  <section class="scene memory-scene" id="wedding-preparation" data-theme="birthday">
+    <!-- Magazine Chapter Banner -->
+    <div class="mag-strip" style="--strip-color:#AD1457; --strip-bg:linear-gradient(135deg,rgba(173,20,87,0.10),rgba(173,20,87,0.03))">
+      <span class="mag-strip-num">7</span>
+      <span class="mag-strip-eyebrow">Chapter Seven &bull; Countdown</span>
+      <h2 class="mag-strip-title">Wedding<br>Prep</h2>
+      <div class="mag-strip-rule"><span>💍 &nbsp; she said yes &nbsp; 💍</span></div>
+    </div>
+    <div class="layer bg"></div> 
+    
+    <div class="layer decor-back">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="delicate-lace-border lace-bottom"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <div class="balloons-field">
+        <span class="balloon bl-1">🎈</span>
+        <span class="balloon bl-2">🎈</span>
+        <span class="balloon bl-3">🎈</span>
+      </div>
+      <div class="fireworks-back">
+        <div class="fw-burst fw-1"></div>
+        <div class="fw-burst fw-2"></div>
+      </div>
+      <div class="proposal-spotlight lights-on"></div>
+    </div>
+    
+    <!-- Hanging Floral Decor -->
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="56" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="25" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="125" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+      </svg>
+    </div>
+    
+    <div class="camera-container" style="min-height: 380px;">
+      <!-- Proposal Ring Box -->
+      <div class="polaroid-card flipped proposal-ring-open" style="width: 140px; height: 170px; top: 0; right: 4%; transform: rotate(8deg);" id="polProposalPrep">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/wedding-preparation/photos/photo2.jpg" data-fallback="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=400&q=80" alt="Proposal">
+          </div>
+          <div class="polaroid-back" style="font-size: 1.2rem;">She said YES! 💍✨</div>
+        </div>
+      </div>
+      
+      <!-- Polaroid Birthday behind -->
+      <div class="polaroid-card" style="width: 110px; height: 130px; bottom: 0; left: 4%; transform: rotate(-10deg);" id="polBirthdayPrep">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/wedding-preparation/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1533777857889-4be7c70b33f7?auto=format&fit=crop&w=300&q=80" alt="Birthday">
+          </div>
+          <div class="polaroid-back">Happy Birthday to my best friend! 🎂</div>
+        </div>
+      </div>
+      
+      <!-- Polaroid Prep details -->
+      <div class="polaroid-card" style="width: 110px; height: 130px; top: 2%; left: 32%; transform: rotate(4deg);" id="polPrepDetails">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/wedding-preparation/photos/photo3.jpg" data-fallback="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80" alt="Prep 3">
+          </div>
+          <div class="polaroid-back">Setting up fairylights. ✨</div>
+        </div>
+      </div>
+      
+      <div class="layer decor-mid flowers-bloom">
+        <div class="birthday-cake-mid" id="bdayCake">🎂<span class="candle-flame cake-candle-light" id="cakeFlame">🔥</span></div>
+      </div>
+    </div>
+    
+    <div class="sparkler-trigger" id="sparklerTrigger" style="margin-top: -1rem; z-index:4;">
+      <span class="sparkler-emoji">🎇</span>
+      <span class="sparkler-label">LIGHT SPARKLER</span>
+    </div>
+    
+    <blockquote class="pull-quote">"Lit candles, wishes made, and a proposal that answered every question."</blockquote>
+    <div class="glass-card">
+      <p class="chapter-num script-line">Chapter Seven</p>
+      <p class="body-line">The beginning of forever.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 8: WEDDING
+       ========================================== -->
+  <section class="scene memory-scene" id="wedding" data-theme="wedding">
+    <!-- Magazine Chapter Banner -->
+    <div class="mag-strip" style="--strip-color:#B8860B; --strip-bg:linear-gradient(135deg,rgba(184,134,11,0.14),rgba(212,175,55,0.04))">
+      <span class="mag-strip-num">8</span>
+      <span class="mag-strip-eyebrow">Chapter Eight &bull; The Big Day</span>
+      <h2 class="mag-strip-title">The<br>Wedding</h2>
+      <div class="mag-strip-rule"><span>🌸 &nbsp; सात फेरे &nbsp; ♾️ &nbsp; forever &nbsp; 🌸</span></div>
+    </div>
+    <div class="layer bg" data-bg="images/wedding/bg/background.jpg" data-fallback="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&w=1200&q=80"></div>
+    
+    <div class="layer decor-back mandap-glow">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="delicate-lace-border lace-bottom"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <div class="wedding-mandap-bg"></div>
+      <div class="light-rays-bg"></div>
+      <div class="gold-particles-bg" data-spawn="gold-dot" data-count="10"></div>
+    </div>
+    
+    <!-- Hanging Floral Decor -->
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="56" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="74" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="92" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="25" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="50" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="75" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="100" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="125" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="150" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="175" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="200" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="225" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="250" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="275" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="300" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="325" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+        <circle cx="350" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="375" cy="11" r="5" fill="#FFC107" stroke="#FFA000"/>
+      </svg>
+    </div>
+    
+    <div class="camera-container" style="min-height: 380px;">
+      <!-- Main Couple Frame -->
+      <div class="photo-frame frame-full glow main-frame" id="weddingCoupleGrid" data-caption="Two stories become one" style="background:#fff; position:relative; pointer-events:auto;">
+        <img src="images/wedding/couple/couple.png" data-fallback="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=400&q=80" alt="Wedding Day" style="mix-blend-mode:multiply; padding:8px;">
+        
+        <!-- Varamala Garland overlay -->
+        <svg class="varamala-garland" id="varamalaGarland" viewBox="0 0 100 100">
+          <path d="M20,10 C10,50 30,90 50,90 C70,90 90,50 80,10" fill="none" stroke="#FF9800" stroke-width="12" stroke-linecap="round"/>
+          <path d="M20,10 C10,50 30,90 50,90 C70,90 90,50 80,10" fill="none" stroke="#FFEB3B" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="50" cy="90" r="7" fill="#E53935"/>
+        </svg>
+      </div>
+      
+      <!-- Polaroid Left -->
+      <div class="polaroid-card polaroid-left" data-caption="Bride enters">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/wedding/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80" alt="Wedding 1">
+          </div>
+          <div class="polaroid-back">Walking down the aisle... 👰✨</div>
+        </div>
+      </div>
+      
+      <!-- Polaroid Right -->
+      <div class="polaroid-card polaroid-right" data-caption="Mandap vows">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="images/wedding/photos/photo2.jpg" data-fallback="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&w=300&q=80" alt="Wedding 2">
+          </div>
+          <div class="polaroid-back">Exchange of vows. 💍</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="layer decor-mid">
+      <div class="diyas-mid">
+        <span class="diya-mid"></span><span class="diya-mid"></span><span class="diya-mid"></span><span class="diya-mid"></span>
+      </div>
+    </div>
+    
+    <div class="layer decor-fore">
+      <div class="wedding-garlands-fg">
+        <span class="garland-fg" id="garlandLeft">🌸🌸🌸</span>
+        <span class="garland-fg" id="garlandRight">🌸🌸🌸</span>
+      </div>
+      <div class="wedding-petals-fg petal-field" data-spawn="petal" data-count="8"></div>
+      
+      <div style="position:absolute; top:8%; right:14%; font-size:2rem; pointer-events:auto; cursor:pointer;" class="bells-bell" id="bellWedding">🔔</div>
+    </div>
+    
+    <!-- Clickable Dhol beats trigger -->
+    <div class="wedding-dhol-trigger" id="dholTrigger" style="position:relative; bottom:auto; margin: 0 auto; z-index:4;">
+      <span class="dhol-emoji">🥁</span>
+      <span class="dhol-label">BEAT DHOL!</span>
+    </div>
+    
+    <div class="glass-card">
+      <p class="chapter-num script-line">Chapter Eight</p>
+      <h2 class="display hero-title" style="color:var(--vermillion); font-size:2rem; font-style:italic;">I choose you.</h2>
+      <p class="date-stamp" style="font-size:0.68rem; margin-top:2px;">Kudrat Films · Tap couple for Varamala!</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 9: FOREVER
+       ========================================== -->
+  <section class="scene memory-scene" id="forever" data-theme="married">
+    <!-- Magazine Chapter Banner -->
+    <div class="mag-strip" style="--strip-color:#2E7D32; --strip-bg:linear-gradient(135deg,rgba(46,125,50,0.10),rgba(76,175,80,0.04))">
+      <span class="mag-strip-num">9</span>
+      <span class="mag-strip-eyebrow">Chapter Nine &bull; Always &amp; Forever</span>
+      <h2 class="mag-strip-title">Forever<br>Together</h2>
+      <div class="mag-strip-rule"><span>♾️ &nbsp; and they lived happily ever after &nbsp; ♾️</span></div>
+    </div>
+    <div class="layer bg"></div> 
+    
+    <div class="layer decor-back">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="delicate-lace-border lace-bottom"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <div class="sun-beam-bg"></div>
+    </div>
+    
+    <!-- Hanging Floral Decor -->
+    <div class="hanging-decor">
+      <svg class="floral-vine-string" style="left: 4%; height: 130px;" viewBox="0 0 20 120" preserveAspectRatio="none">
+        <line x1="10" y1="0" x2="10" y2="110" stroke="#66BB6A" stroke-width="1.5"/>
+        <circle cx="10" cy="20" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <circle cx="10" cy="38" r="3.5" fill="#FFF" stroke="#FFD54F" stroke-width="1"/>
+        <path d="M10,110 C6,105 4,115 10,120 C16,115 14,105 10,110 Z" fill="#E53935"/>
+      </svg>
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="100" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="200" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="300" cy="5" r="4" fill="#FF9800" stroke="#F57C00"/>
+      </svg>
+    </div>
+    
+    <!-- Home Grid -->
+    <div class="editorial-grid timeline-ribbon" style="margin-bottom: 0.5rem; pointer-events: auto;">
+      <!-- Grid Photo 1 -->
+      <div class="grid-cell span-7 photo-cell" data-caption="Forever Together">
+        <img src="images/forever/photos/photo1.jpg" data-fallback="https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=400&q=80" alt="Forever Life 1">
+      </div>
+      
+      <!-- Calendar Page Cell -->
+      <div class="grid-cell span-5 text-cell calendar-flip-page" style="background: #fffdf8; padding: 0.5rem;">
+        <span style="font-size: 0.65rem; text-transform: uppercase; color: var(--rose); letter-spacing: 0.1em;">Daily Flip</span>
+        <div class="calendar-flip-mid" id="calendarTrigger" style="position:relative; transform:none; margin: 8px auto 0; opacity: 1;"></div>
+      </div>
+      
+      <!-- Plant Cell -->
+      <div class="grid-cell span-4 illustration-cell plant-grow-vine">
+        <span class="plant-mid" id="growingPlant">🪴</span>
+      </div>
+      
+      <!-- Grid Photo 2 -->
+      <div class="grid-cell span-8 photo-cell" data-caption="Cozy kitchen">
+        <img src="images/forever/photos/photo2.jpg" data-fallback="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=80" alt="Forever Life 2">
+      </div>
+      
+      <!-- Grid Photo 3 -->
+      <div class="grid-cell span-12 photo-cell" data-caption="Future timeline steps">
+        <img src="images/forever/photos/photo3.jpg" data-fallback="https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=500&q=80" alt="Forever Life 3">
+      </div>
+    </div>
+    
+    <div class="layer decor-fore">
+      <span style="position:absolute; bottom:14%; left:42%; font-size:1.5rem;" class="fg-tea">🍵</span>
+      <div class="hearts-fg" data-spawn="tiny-heart" data-count="6"></div>
+    </div>
+    
+    <blockquote class="pull-quote">"And so the story doesn't end — it just becomes a better one."</blockquote>
+    <div class="glass-card">
+      <p class="chapter-num script-line">Chapter Nine</p>
+      <h2 class="display hero-title" style="font-size: 2.2rem;">Forever Together</h2>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CHAPTER 10: BLESSINGS BOARD & SIDE VOTING POLL
+       ========================================== -->
+  <section class="scene" id="blessings-poll-chapter">
+    <div class="layer bg"></div>
+    
+    <div class="layer decor-back">
+      <div class="scrapbook-bg-lines"></div>
+      <div class="delicate-lace-border lace-top"></div>
+      <div class="side-garland-left"></div>
+      <div class="side-garland-right"></div>
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+      <span class="sparkle s18">✦</span>
+      <span class="sparkle s19">✧</span>
+      <div class="watercolor-blot"></div>
+    </div>
+
+    <!-- Hanging Floral Decor -->
+    <div class="hanging-decor">
+      <svg class="marigold-string-loop" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0,5 Q50,22 100,5 Q150,22 200,5 Q250,22 300,5 Q350,22 400,5" fill="none" stroke="#689F38" stroke-width="1.5"/>
+        <circle cx="50" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="150" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="250" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+        <circle cx="350" cy="14" r="6" fill="#FF9800" stroke="#F57C00"/>
+      </svg>
+    </div>
+    
+    <!-- Blessings Board with Tilted Card Grid and Phone Verification -->
+    <div class="blessings-board-container" style="pointer-events: auto;">
+      <h2 style="font-family: 'Fraunces', serif; text-align: center; color: var(--ink); font-size: 1.6rem; border-bottom: 2px solid var(--gold); padding-bottom: 8px;">Wedding Blessings</h2>
+      
+      <!-- Masonry-style board showing testimonials as handwriting cards -->
+      <div class="blessings-masonry-box" id="blessingsList">
+        <!-- Rendered dynamically in Javascript -->
+      </div>
+      
+      <!-- Testimonials submission form with Phone validation field -->
+      <form class="post-blessing-form" id="postBlessingForm" onsubmit="return false;">
+        <div class="form-input-row">
+          <input type="text" id="guestName" placeholder="Name" required>
+          <input type="text" id="guestNickname" placeholder="Nickname" required>
+        </div>
+        <div class="phone-input-wrapper" style="margin-bottom: 4px;">
+          <span class="phone-prefix">+91</span>
+          <input type="tel" id="guestPhone" placeholder="Mobile Number (10 digits)" pattern="[0-9]{10}" maxlength="10" required>
+        </div>
+        <textarea id="guestText" placeholder="Write your blessings and wishes..." required></textarea>
+        <button type="submit" class="submit-blessing-btn" id="submitBlessingBtn">SEND BLESSINGS</button>
+      </form>
+    </div>
+    
+    <!-- Visual Groom vs. Bride Team voting cards with Phone gating modal -->
+    <div class="wedding-poll-container" style="pointer-events: auto;">
+      <div class="poll-battle-title">⚔️ &nbsp; The Wedding Battle &nbsp; ⚔️</div>
+      
+      <div class="poll-team-cards">
+        <!-- Groom Side card -->
+        <div class="poll-team-card boys-side" id="cardVoteBoys">
+          <div class="poll-team-icon">🥁</div>
+          <span class="poll-team-title">Groom's Side</span>
+          <span class="poll-team-pct" id="labelBoysPct">50%</span>
+          <span class="poll-team-votes" id="labelBoysVotes">0 votes</span>
+        </div>
+        <!-- VS Badge -->
+        <div class="poll-vs-badge">VS</div>
+        <!-- Bride Side card -->
+        <div class="poll-team-card girls-side" id="cardVoteGirls">
+          <div class="poll-team-icon">👰</div>
+          <span class="poll-team-title">Bride's Side</span>
+          <span class="poll-team-pct" id="labelGirlsPct">50%</span>
+          <span class="poll-team-votes" id="labelGirlsVotes">0 votes</span>
+        </div>
+      </div>
+
+      <div class="poll-battle-bar-wrap">
+        <div class="poll-bar-labels">
+          <span class="poll-bar-label-boys" id="pollBarLabelBoys">🥁 50%</span>
+          <span class="poll-bar-label-girls" id="pollBarLabelGirls">50% 👰</span>
+        </div>
+        <div class="poll-battle-bar">
+          <div class="poll-fill-boys" id="fillBoys"></div>
+          <div class="poll-fill-girls" id="fillGirls"></div>
+        </div>
+      </div>
+      <div class="poll-total-votes" id="pollTotalVotes">0 votes cast — pick your side!</div>
+    </div>
+  </section>
+
+</main>
+
+<div class="varamala-banner" id="varamalaBanner">Varamala Exchange! 🎉</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- split headline text ---------- */
+  function splitWords(el){
+    var lines = el.innerHTML.split("<br>");
+    el.innerHTML = "";
+    lines.forEach(function(line, li){
+      var words = line.trim().split(/\s+/);
+      words.forEach(function(w, i){
+        var span = document.createElement("span");
+        span.className = "word";
+        span.textContent = w;
+        span.style.transitionDelay = (0.05 * (i + li * words.length)) + "s";
+        el.appendChild(span);
+        el.appendChild(document.createTextNode(" "));
+      });
+      if (li < lines.length - 1) el.appendChild(document.createElement("br"));
+    });
+  }
+  document.querySelectorAll(".split-words").forEach(splitWords);
+
+  /* ---------- lazy particle spawning ---------- */
+  var particleSpecs = {
+    bean:        { count: 7,  dur: [7, 11],  delay: [0, 6] },
+    rain:        { count: 18, dur: [0.6, 1.1], delay: [0, 2] },
+    confetti:    { count: 14, dur: [4, 7],   delay: [0, 4] },
+    "gold-dot":  { count: 10, dur: [6, 10],  delay: [0, 5] },
+    petal:       { count: 8,  dur: [5, 9],   delay: [0, 4] },
+    "rose-petal":{ count: 6,  dur: [5, 9],   delay: [0, 4] },
+    "tiny-heart":{ count: 6,  dur: [4, 8],   delay: [0, 4] }
+  };
+
+  var scenes = Array.from(document.querySelectorAll(".scene"));
+  var bloomsContainer = document.getElementById("threadBlooms");
+  var blooms = [];
+
+  // Create progress blooms
+  scenes.forEach(function(scene, i) {
+    var bloom = document.createElement("div");
+    bloom.className = "bloom";
+    bloomsContainer.appendChild(bloom);
+    blooms.push(bloom);
+    
+    bloom.addEventListener("click", function() {
+      scene.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  function positionBlooms() {
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    if (docHeight <= 0) return;
+    scenes.forEach(function(scene, i) {
+      var bloom = blooms[i];
+      if (!bloom) return;
+      var sceneScrollTop = scene.offsetTop;
+      var pct = (sceneScrollTop / docHeight) * 100;
+      pct = Math.max(2, Math.min(98, pct));
+      bloom.style.top = pct + "%";
+    });
+  }
+
+  function spawnParticles(scene) {
+    if (reduceMotion) return;
+    var spawnEls = scene.querySelectorAll("[data-spawn]");
+    spawnEls.forEach(function(container) {
+      if (container.children.length > 0) return;
+      var type = container.getAttribute("data-spawn");
+      var count = parseInt(container.getAttribute("data-count")) || 0;
+      var spec = particleSpecs[type];
+      if (!spec) return;
+
+      for (var i = 0; i < count; i++) {
+        var p = document.createElement("span");
+        p.className = type;
+        p.style.left = (Math.random() * 100) + "%";
+        var dur = spec.dur[0] + Math.random() * (spec.dur[1] - spec.dur[0]);
+        var delay = spec.delay[0] + Math.random() * (spec.delay[1] - spec.delay[0]);
+        p.style.animationDuration = dur + "s";
+        p.style.animationDelay = delay + "s";
+
+        if (type === "confetti") {
+          var colors = ["#FFCDD2", "#FFC107", "#E53935", "#FAF5EC", "#FFFDF9"];
+          p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          p.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
+          p.style.width = (4 + Math.random() * 6) + "px";
+          p.style.height = (8 + Math.random() * 6) + "px";
+        }
+        if (type === "rain") {
+          p.style.opacity = (0.2 + Math.random() * 0.5);
+          p.style.height = (10 + Math.random() * 10) + "px";
+        }
+        container.appendChild(p);
+      }
+    });
+  }
+
+  // ============================================================
+  //  CINEMATIC SCROLL ENGINE
+  // ============================================================
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- On-enter burst: theme-specific particle shower ---------- */
+  var themeParticles = {
+    coffee:      { emoji: ["🌸","✨","☕","💛"], count: 14 },
+    chat:        { emoji: ["💬","⭐","💕","🌙"], count: 12 },
+    funny:       { emoji: ["😂","🍿","💫","🎭"], count: 14 },
+    roadtrip:    { emoji: ["🌅","🗺️","✨","🌊"], count: 14 },
+    fight:       { emoji: ["🌈","💙","🕊️","⛈️"], count: 12 },
+    parents:     { emoji: ["🏡","🍵","💐","✨"], count: 14 },
+    birthday:    { emoji: ["💍","🎇","💖","✨"], count: 18 },
+    wedding:     { emoji: ["🌸","💒","🪷","✨"], count: 20 },
+    married:     { emoji: ["💚","♾️","🌿","✨"], count: 16 }
+  };
+
+  function burstParticles(scene) {
+    if (reduceMotion) return;
+    var theme = scene.getAttribute("data-theme") || "";
+    var spec = themeParticles[theme];
+    if (!spec) return;
+
+    // Drop particles from random positions at the top of the scene
+    for (var i = 0; i < spec.count; i++) {
+      (function(idx) {
+        setTimeout(function() {
+          var el = document.createElement("span");
+          el.textContent = spec.emoji[Math.floor(Math.random() * spec.emoji.length)];
+          el.style.cssText = [
+            "position:fixed",
+            "top:" + (Math.random() * 10) + "vh",
+            "left:" + (5 + Math.random() * 90) + "vw",
+            "font-size:" + (1.1 + Math.random() * 1.2) + "rem",
+            "pointer-events:none",
+            "z-index:9999",
+            "animation:burstDrop " + (1.4 + Math.random() * 1.2) + "s cubic-bezier(0.25,0.46,0.45,0.94) forwards",
+            "--rx:" + (Math.random() * 2 - 1),
+            "transform-origin:center"
+          ].join(";");
+          document.body.appendChild(el);
+          setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
+        }, idx * 80);
+      })(i);
+    }
+  }
+
+  /* ---------- Intersection Observer (fire at 8%) ---------- */
+  var seenScenes = new Set();
+
+  var observerOptions = {
+    root: null,
+    rootMargin: "0px",
+    threshold: [0.0, 0.08, 0.25, 0.5]
+  };
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      var scene = entry.target;
+      var index = scenes.indexOf(scene);
+      var ratio = entry.intersectionRatio;
+
+      if (entry.isIntersecting) {
+        scene.classList.add("in-view");
+        spawnParticles(scene);
+        if (blooms[index]) blooms[index].classList.add("active");
+
+        // Fire burst only once per scene, when it's at least 8% visible
+        if (ratio >= 0.08 && !seenScenes.has(scene)) {
+          seenScenes.add(scene);
+          burstParticles(scene);
+        }
+      }
+    });
+  }, observerOptions);
+
+  scenes.forEach(function(scene) { observer.observe(scene); });
+
+  /* ---------- Real-time scroll progress + live parallax ---------- */
+  var ticking = false;
+
+  function updateScrollProgress() {
+    var scrollTop = window.scrollY;
+    var winHeight = window.innerHeight;
+    var docHeight = document.documentElement.scrollHeight - winHeight;
+
+    // Thread fill bar
+    var threadFill = document.getElementById("threadFill");
+    if (threadFill && docHeight > 0) {
+      threadFill.style.height = (scrollTop / docHeight * 100) + "%";
+    }
+
+    scenes.forEach(function(scene) {
+      var sceneHeight = scene.offsetHeight;
+      var sceneTop = scene.offsetTop;
+      var totalScrollDist = sceneHeight + winHeight;
+      var scrollOffset = scrollTop - (sceneTop - winHeight);
+      var progress = Math.max(0, Math.min(1, scrollOffset / totalScrollDist));
+      scene.style.setProperty("--scroll-progress", progress);
+
+      // Live parallax on mag-strip title — drifts upward as you scroll through
+      var strip = scene.querySelector(".mag-strip");
+      if (strip && progress > 0 && progress < 1) {
+        var drift = (progress - 0.2) * 60;
+        strip.style.transform = "translateY(" + Math.max(-30, Math.min(0, -drift)) + "px)";
+      }
+
+      // Live parallax on pull-quote — lags slightly behind scroll
+      var pq = scene.querySelector(".pull-quote");
+      if (pq && progress > 0 && progress < 1) {
+        var lagDrift = (progress - 0.3) * 40;
+        pq.style.transform = "translateX(" + Math.max(-14, Math.min(0, -lagDrift)) + "px)";
+      }
+
+      // Live scale on main photo frame — grows as you scroll in
+      var mainFrame = scene.querySelector(".photo-frame.main-frame");
+      if (mainFrame && progress > 0 && progress < 0.7) {
+        var sc = 0.9 + Math.min(0.1, progress * 0.18);
+        mainFrame.style.transform = "scale(" + sc + ") translateY(" + Math.max(0, (0.3 - progress) * 30) + "px)";
+      }
+
+      // Floating stickers — oscillate faster as scroll progress increases
+      var stickers = scene.querySelectorAll(".fun-sticker");
+      stickers.forEach(function(s, si) {
+        var wave = Math.sin(progress * Math.PI * 3 + si * 1.2) * 10;
+        s.style.transform = "translateY(" + wave + "px) rotate(" + (wave * 0.5) + "deg)";
+      });
+    });
+
+    ticking = false;
+  }
+
+  window.addEventListener("scroll", function() {
+    if (!ticking) {
+      requestAnimationFrame(updateScrollProgress);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener("load", function() {
+    positionBlooms();
+    updateScrollProgress();
+    startCelebrationParticles();
+    renderBlessings();
+    loadPollData();
+  });
+
+  window.addEventListener("resize", function() {
+    positionBlooms();
+    updateScrollProgress();
+  });
+
+  window.dispatchEvent(new Event("scroll"));
+
+  /* ---------- Three-Tier Asset Fallback Loader ---------- */
+  document.querySelectorAll(".photo-frame img, .polaroid-card img, .sticker-couple, .editorial-grid img").forEach(function(img) {
+    img.addEventListener("error", function() {
+      var altSrc = img.getAttribute("data-alt-src");
+      var altSrc2 = img.getAttribute("data-alt-src-2");
+      var fallback = img.getAttribute("data-fallback");
+      
+      if (altSrc && img.src.indexOf(altSrc) === -1) {
+        img.src = altSrc;
+      } else if (altSrc2 && img.src.indexOf(altSrc2) === -1) {
+        img.src = altSrc2;
+      } else if (fallback && img.src !== fallback) {
+        img.src = fallback;
+      } else {
+        var frame = img.closest(".photo-frame") || img.closest(".grid-cell");
+        if (frame) {
+          frame.classList.add("image-missing");
+        }
+        img.style.display = "none";
+      }
+    });
+    if (img.complete && img.naturalWidth === 0) {
+      img.dispatchEvent(new Event("error"));
+    }
+  });
+
+  // Background loaders
+  document.querySelectorAll(".layer.bg").forEach(function(bg) {
+    var localBg = bg.getAttribute("data-bg");
+    var altBg = bg.getAttribute("data-alt-bg");
+    var altBg2 = bg.getAttribute("data-alt-bg-2");
+    var fallbackBg = bg.getAttribute("data-fallback");
+    if (!localBg) return;
+
+    function tryLoad(url, nextFn) {
+      var img = new Image();
+      img.onload = function() {
+        bg.style.backgroundImage = "url('" + url + "')";
+      };
+      img.onerror = nextFn;
+      img.src = url;
+    }
+
+    tryLoad(localBg, function() {
+      if (altBg) {
+        tryLoad(altBg, function() {
+          if (altBg2) {
+            tryLoad(altBg2, function() {
+              if (fallbackBg) {
+                tryLoad(fallbackBg, function() {});
+              }
+            });
+          } else if (fallbackBg) {
+            tryLoad(fallbackBg, function() {});
+          }
+        });
+      } else if (fallbackBg) {
+        tryLoad(fallbackBg, function() {});
+      }
+    });
+  });
+
+
+  /* ============================================================
+     INTERACTIVE / CLICKABLE EVENT LISTENERS
+     ============================================================ */
+
+  function startCelebrationParticles() {
+    if (reduceMotion) return;
+    setInterval(function() {
+      var petal = document.createElement("div");
+      petal.className = "rose-petal-particle";
+      petal.style.left = (Math.random() * 100) + "vw";
+      petal.style.setProperty("--rx", Math.random());
+      petal.style.animationDuration = (5 + Math.random() * 4) + "s";
+      document.body.appendChild(petal);
+      setTimeout(function() { petal.remove(); }, 6800);
+      
+      var dust = document.createElement("div");
+      dust.className = "gold-dust-particle";
+      dust.style.left = (Math.random() * 100) + "vw";
+      dust.style.setProperty("--rx", Math.random());
+      dust.style.animationDuration = (4 + Math.random() * 3) + "s";
+      document.body.appendChild(dust);
+      setTimeout(function() { dust.remove(); }, 5200);
+    }, 950);
+  }
+
+  document.querySelectorAll(".polaroid-card").forEach(function(card) {
+    card.addEventListener("click", function() {
+      card.classList.toggle("flipped");
+    });
+  });
+
+  function showToast(message) {
+    var toast = document.getElementById("alertToast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("visible");
+    setTimeout(function() {
+      toast.classList.remove("visible");
+    }, 3200);
+  }
+
+  function spawnHeart(x, y) {
+    var h = document.createElement("div");
+    h.className = "floating-heart-particle";
+    h.textContent = ["❤️", "💖", "💝", "💕", "🌸"][Math.floor(Math.random() * 5)];
+    h.style.left = (x - 12) + "px";
+    h.style.top = (y - 12) + "px";
+    h.style.setProperty("--rnd", Math.random());
+    document.body.appendChild(h);
+    setTimeout(function() { h.remove(); }, 1400);
+  }
+
+  document.querySelectorAll(".sticker-couple").forEach(function(sticker) {
+    sticker.addEventListener("click", function(e) {
+      spawnHeart(e.clientX, e.clientY);
+    });
+  });
+
+  var cupCoffee = document.getElementById("coffeeCup");
+  if (cupCoffee) {
+    cupCoffee.addEventListener("click", function(e) {
+      for (var i = 0; i < 3; i++) {
+        setTimeout(function() {
+          var steam = document.createElement("span");
+          steam.className = "steam-puff";
+          steam.textContent = "♨";
+          var rect = cupCoffee.getBoundingClientRect();
+          steam.style.left = (rect.left + rect.width/2 - 10) + "px";
+          steam.style.top = (rect.top - 15) + "px";
+          steam.style.setProperty("--rnd", Math.random());
+          document.body.appendChild(steam);
+          setTimeout(function() { steam.remove(); }, 1200);
+        }, i * 200);
+      }
+    });
+  }
+
+  var receipt = document.getElementById("loveReceipt");
+  if (receipt) {
+    receipt.addEventListener("click", function() {
+      receipt.classList.toggle("expanded");
+    });
+  }
+
+  var typingTrigger = document.getElementById("chatTypingTrigger");
+  var chatThread = document.getElementById("chatThread");
+  if (typingTrigger && chatThread) {
+    typingTrigger.addEventListener("click", function() {
+      if (document.getElementById("chatBonusBubble")) return;
+      typingTrigger.style.display = "none";
+      
+      var bubble = document.createElement("div");
+      bubble.className = "bubble bubble-out bubble-bonus";
+      bubble.id = "chatBonusBubble";
+      bubble.innerHTML = "and we haven't stopped talking since ❤️ <span class='ticks'>✓✓</span>";
+      chatThread.appendChild(bubble);
+    });
+  }
+
+  var pin = document.getElementById("coordinatesTrigger");
+  if (pin) {
+    pin.addEventListener("click", function() {
+      var prevStamp = document.getElementById("coordStamp");
+      if (prevStamp) {
+        prevStamp.remove();
+        return;
+      }
+      var stamp = document.createElement("div");
+      stamp.id = "coordStamp";
+      stamp.innerHTML = "28.6139° N, 77.2090° E";
+      stamp.style.position = "absolute";
+      stamp.style.top = "25%";
+      stamp.style.left = "24%";
+      stamp.style.zIndex = "6";
+      stamp.style.fontFamily = "monospace";
+      stamp.style.fontSize = "0.75rem";
+      stamp.style.background = "var(--glass)";
+      stamp.style.padding = "4px 8px";
+      stamp.style.borderRadius = "2px";
+      stamp.style.boxShadow = "0 4px 10px rgba(0,0,0,0.1)";
+      pin.parentElement.appendChild(stamp);
+      setTimeout(function() { stamp.remove(); }, 4000);
+    });
+  }
+
+  var umbrella = document.getElementById("umbrellaTrigger");
+  var rainbow = document.getElementById("challengesRainbow");
+  if (umbrella && rainbow) {
+    umbrella.addEventListener("click", function() {
+      rainbow.classList.toggle("visible");
+      umbrella.style.transform = "translateX(-50%) rotate(180deg) scale(0.9)";
+      setTimeout(function() {
+        umbrella.style.transform = "translateX(-50%) rotate(0deg) scale(1)";
+      }, 3000);
+    });
+  }
+
+  var rainContainer = document.getElementById("challenges");
+  var flash = document.getElementById("lightningFlash");
+  if (rainContainer && flash) {
+    rainContainer.addEventListener("click", function(e) {
+      if (e.target.closest(".photo-frame") || e.target.closest(".umbrella-mid")) return;
+      flash.style.opacity = "0.7";
+      setTimeout(function() { flash.style.opacity = "0"; }, 80);
+      setTimeout(function() { flash.style.opacity = "0.4"; }, 150);
+      setTimeout(function() { flash.style.opacity = "0"; }, 230);
+    });
+  }
+
+  function emitTeaSteam(element) {
+    for (var i = 0; i < 2; i++) {
+      setTimeout(function() {
+        var steam = document.createElement("span");
+        steam.className = "steam-puff";
+        steam.textContent = "♨";
+        var rect = element.getBoundingClientRect();
+        steam.style.left = (rect.left + rect.width/2 - 10) + "px";
+        steam.style.top = (rect.top - 12) + "px";
+        steam.style.setProperty("--rnd", Math.random());
+        document.body.appendChild(steam);
+        setTimeout(function() { steam.remove(); }, 1200);
+      }, i * 250);
+    }
+  }
+  var cupL = document.getElementById("cupParentsLeft");
+  var cupR = document.getElementById("cupParentsRight");
+  if (cupL) cupL.addEventListener("click", function() { emitTeaSteam(cupL); });
+  if (cupR) cupR.addEventListener("click", function() { emitTeaSteam(cupR); });
+
+  var bdayCake = document.getElementById("bdayCake");
+  var flame = document.getElementById("cakeFlame");
+  if (bdayCake && flame) {
+    bdayCake.addEventListener("click", function() {
+      if (flame.style.opacity === "0") {
+        flame.style.opacity = "1";
+      } else {
+        flame.style.opacity = "0";
+        for (var i = 0; i < 6; i++) {
+          var puff = document.createElement("span");
+          puff.className = "steam-puff";
+          puff.textContent = "💨";
+          var rect = bdayCake.getBoundingClientRect();
+          puff.style.left = (rect.left + rect.width/2 - 10) + "px";
+          puff.style.top = (rect.top - 10) + "px";
+          puff.style.setProperty("--rnd", Math.random());
+          document.body.appendChild(puff);
+          setTimeout(function() { puff.remove(); }, 1000);
+        }
+      }
+    });
+  }
+
+  var sparklerBtn = document.getElementById("sparklerTrigger");
+  if (sparklerBtn) {
+    sparklerBtn.addEventListener("click", function() {
+      sparklerBtn.classList.add("sizzling");
+      setTimeout(function() { sparklerBtn.classList.remove("sizzling"); }, 2000);
+
+      var timer = setInterval(function() {
+        for (var i = 0; i < 4; i++) {
+          var spark = document.createElement("span");
+          spark.className = "spark-particle";
+          spark.textContent = "·";
+          var rect = sparklerBtn.getBoundingClientRect();
+          spark.style.left = (rect.left + rect.width/2 - 2) + "px";
+          spark.style.top = (rect.top - 6) + "px";
+          spark.style.setProperty("--rx", Math.random() * 2 - 1);
+          spark.style.setProperty("--ry", Math.random() * 2 - 1);
+          document.body.appendChild(spark);
+          (function(s){
+            setTimeout(function() { s.remove(); }, 800);
+          })(spark);
+        }
+      }, 100);
+      setTimeout(function() { clearInterval(timer); }, 2000);
+    });
+  }
+
+  var bell = document.getElementById("bellWedding");
+  if (bell) {
+    bell.addEventListener("click", function() {
+      bell.classList.add("ring-sway");
+      setTimeout(function() { bell.classList.remove("ring-sway"); }, 1200);
+      
+      var container = document.querySelector("#wedding .wedding-petals-fg");
+      if (container) {
+        for (var i = 0; i < 5; i++) {
+          var p = document.createElement("span");
+          p.className = "petal";
+          p.style.left = (Math.random() * 100) + "%";
+          p.style.animationDuration = (3 + Math.random() * 3) + "s";
+          p.style.opacity = "0.9";
+          container.appendChild(p);
+          (function(pet){
+            setTimeout(function() { pet.remove(); }, 5000);
+          })(p);
+        }
+      }
+    });
+  }
+
+  var garL = document.getElementById("garlandLeft");
+  var garR = document.getElementById("garlandRight");
+  if (garL) {
+    garL.addEventListener("click", function() {
+      garL.classList.add("swaying");
+      setTimeout(function() {  garL.classList.remove("swaying"); }, 3000);
+    });
+  }
+  if (garR) {
+    garR.addEventListener("click", function() {
+      garR.classList.add("swaying");
+      setTimeout(function() { garR.classList.remove("swaying"); }, 3000);
+    });
+  }
+
+  var coupleGridCell = document.getElementById("weddingCoupleGrid");
+  var varamala = document.getElementById("varamalaGarland");
+  var banner = document.getElementById("varamalaBanner");
+  if (coupleGridCell && varamala && banner) {
+    coupleGridCell.addEventListener("click", function() {
+      varamala.classList.add("active");
+      banner.classList.add("visible");
+      setTimeout(function() { banner.classList.remove("visible"); }, 3000);
+
+      var container = document.querySelector("#wedding .wedding-petals-fg");
+      if (container) {
+        for (var i = 0; i < 12; i++) {
+          var p = document.createElement("span");
+          p.className = "petal";
+          p.style.left = (Math.random() * 100) + "%";
+          p.style.animationDuration = (2 + Math.random() * 2) + "s";
+          p.style.opacity = "0.95";
+          container.appendChild(p);
+          (function(pet){
+            setTimeout(function() { pet.remove(); }, 4000);
+          })(p);
+        }
+      }
+    });
+  }
+
+  var dhol = document.getElementById("dholTrigger");
+  if (dhol) {
+    dhol.addEventListener("click", function() {
+      dhol.classList.add("beating");
+      setTimeout(function() { dhol.classList.remove("beating"); }, 1800);
+
+      var beatsCount = 0;
+      var dholTimer = setInterval(function() {
+        var note = document.createElement("span");
+        note.className = "shehnai-note";
+        note.textContent = ["♩", "🎵", "🎶", "🎹"][Math.floor(Math.random() * 4)];
+        
+        var rect = dhol.getBoundingClientRect();
+        note.style.left = (rect.left + rect.width/2 - 8) + "px";
+        note.style.top = (rect.top - 16) + "px";
+        note.style.setProperty("--rnd", Math.random());
+        document.body.appendChild(note);
+        (function(nt){
+          setTimeout(function() { nt.remove(); }, 1500);
+        })(note);
+
+        beatsCount++;
+        if (beatsCount >= 6) {
+          clearInterval(dholTimer);
+        }
+      }, 300);
+    });
+  }
+
+  var calendar = document.getElementById("calendarTrigger");
+  if (calendar) {
+    calendar.addEventListener("click", function() {
+      calendar.style.transform = "rotateX(-180deg) scale(1.08)";
+      setTimeout(function() {
+        calendar.style.transform = "rotateX(0deg) scale(1)";
+      }, 800);
+    });
+  }
+
+  var plant = document.getElementById("growingPlant");
+  var plantScale = 1.0;
+  if (plant) {
+    plant.addEventListener("click", function() {
+      plantScale += 0.12;
+      if (plantScale > 1.6) plantScale = 1.0;
+      plant.style.transform = "scale(" + plantScale + ")";
+    });
+  }
+
+  /* ============================================================
+     PARTICLES: Only on wedding page + burst from image clicks
+     ============================================================ */
+
+  // Helper: burst petals from a specific screen position
+  function burstPetalsFrom(x, y, count) {
+    if (reduceMotion) return;
+    var emojis = ["🌸", "🌺", "✨", "🪷", "💐"];
+    for (var i = 0; i < count; i++) {
+      (function(idx) {
+        setTimeout(function() {
+          var petal = document.createElement("span");
+          petal.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          var angle = (Math.random() * Math.PI * 2);
+          var dist = 30 + Math.random() * 60;
+          var vx = Math.cos(angle) * dist;
+          var vy = Math.sin(angle) * dist - 30;
+          petal.style.cssText = [
+            "position:fixed",
+            "left:" + x + "px",
+            "top:" + y + "px",
+            "font-size:" + (0.9 + Math.random() * 0.7) + "rem",
+            "pointer-events:none",
+            "z-index:9999",
+            "transform:translate(0,0) rotate(0deg)",
+            "transition:transform " + (0.8 + Math.random() * 0.6) + "s cubic-bezier(0.25,0.46,0.45,0.94), opacity " + (0.8 + Math.random() * 0.4) + "s ease-out",
+            "opacity:1"
+          ].join(";");
+          document.body.appendChild(petal);
+          requestAnimationFrame(function() {
+            requestAnimationFrame(function() {
+              petal.style.transform = "translate(" + vx + "px, " + (vy + 80 + Math.random() * 80) + "px) rotate(" + (Math.random() * 360) + "deg)";
+              petal.style.opacity = "0";
+            });
+          });
+          setTimeout(function() { if (petal.parentNode) petal.parentNode.removeChild(petal); }, 1600);
+        }, idx * 55);
+      })(i);
+    }
+  }
+
+  // Wedding page: fall petals on any click inside #wedding section
+  var weddingSection = document.getElementById("wedding");
+  if (weddingSection) {
+    weddingSection.addEventListener("click", function(e) {
+      // Skip interactive controls
+      if (e.target.closest("button") || e.target.closest(".wedding-dhol-trigger") || e.target.closest(".blessings-board-container") || e.target.closest(".wedding-poll-container") || e.target.closest(".phone-gate-modal-content")) return;
+      // If clicking a polaroid or photo frame, burst from click point
+      var isImage = e.target.closest(".polaroid-card") || e.target.closest(".photo-frame") || e.target.closest(".grid-cell.photo-cell");
+      if (isImage) {
+        burstPetalsFrom(e.clientX, e.clientY, 10);
+      } else {
+        // General wedding page click — gentle shower from top
+        var container = weddingSection.querySelector(".wedding-petals-fg");
+        if (container) {
+          for (var i = 0; i < 5; i++) {
+            var p = document.createElement("span");
+            p.className = "petal";
+            p.style.left = (Math.random() * 100) + "%";
+            p.style.animationDuration = (3 + Math.random() * 3) + "s";
+            p.style.opacity = "0.9";
+            container.appendChild(p);
+            (function(pet) { setTimeout(function() { pet.remove(); }, 5000); })(p);
+          }
+        }
+      }
+    });
+  }
+
+  // All photo frames & polaroid cards on every page: burst from image on click
+  document.querySelectorAll(".photo-frame, .grid-cell.photo-cell").forEach(function(frame) {
+    frame.addEventListener("click", function(e) {
+      burstPetalsFrom(e.clientX, e.clientY, 8);
+    });
+  });
+
+
+  /* ============================================================
+     BLESSINGS & VOTING POLL WITH LOCAL PHONE GATE VALIDATION
+     ============================================================ */
+
+  // In-memory data store for blessings
+  var blessingsData = [
+    { id: 1, name: "Aarav Sharma", nickname: "Groom's BFF", text: "May your journey together be blessed with endless happiness, love, and sweet memories. Shubh Vivah! 🌸", likes: 28 },
+    { id: 2, name: "Kajal Patel", nickname: "Kaju", text: "Best wishes Nayan and Kudrat! Can't wait to beat the dhol at the reception! Stay blessed! 🥁", likes: 21 },
+    { id: 3, name: "Preeti Varma", nickname: "Pree", text: "Kudrat, you look like a queen! Naina and Raj did a wonderful job hosting this beautiful event. Congratulations! 💖", likes: 16 }
+  ];
+
+  window.likeBlessing = function(id) {
+    var item = blessingsData.find(function(b) { return b.id === id; });
+    if (item) {
+      item.likes += 1;
+      renderBlessings();
+      triggerBlessingConfetti();
+    }
+  };
+
+  function renderBlessings() {
+    var list = document.getElementById("blessingsList");
+    if (!list) return;
+    list.innerHTML = "";
+
+    // Sort by likes
+    blessingsData.sort(function(a, b) {
+      return b.likes - a.likes;
+    });
+
+    blessingsData.forEach(function(item, idx) {
+      var card = document.createElement("div");
+      card.className = "blessing-card-item";
+      // Give random tilts
+      var tilt = (idx % 2 === 0) ? -2 : 2.5;
+      card.style.setProperty("--rot", tilt + "deg");
+      // staggered pop-in delay
+      card.style.transitionDelay = (idx * 0.12) + "s";
+      card.innerHTML = `
+        <div class="blessing-card-header">
+          <strong>${item.name}</strong>
+          <span>(${item.nickname})</span>
+        </div>
+        <div class="blessing-card-body">
+          "${item.text}"
+        </div>
+        <div class="blessing-card-footer">
+          <button class="like-wish-btn" onclick="likeBlessing(${item.id})">
+            ❤️ <span>${item.likes}</span>
+          </button>
+        </div>
+      `;
+      list.appendChild(card);
+      // trigger animation if already in view
+      requestAnimationFrame(function() {
+        card.style.opacity = "1";
+        card.style.transform = "scale(1) rotate(" + tilt + "deg)";
+      });
+    });
+  }
+
+  // Handle Blessings submit with Phone Gating
+  var form = document.getElementById("postBlessingForm");
+  if (form) {
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      var inputName = document.getElementById("guestName");
+      var inputNick = document.getElementById("guestNickname");
+      var inputPhone = document.getElementById("guestPhone");
+      var inputText = document.getElementById("guestText");
+
+      if (!inputName || !inputNick || !inputPhone || !inputText) return;
+
+      var phoneRaw = inputPhone.value.trim();
+      if (phoneRaw.length !== 10 || isNaN(phoneRaw)) {
+        showToast("Please enter a valid 10-digit mobile number!");
+        return;
+      }
+      var phoneVal = "+91" + phoneRaw;
+      var nameVal = inputName.value.trim();
+      var nickVal = inputNick.value.trim();
+      var textVal = inputText.value.trim();
+
+      // Retrieve submitted phone numbers from localStorage
+      var submittedPhones = JSON.parse(localStorage.getItem("wedding_submitted_phones")) || [];
+
+      if (submittedPhones.indexOf(phoneVal) !== -1) {
+        showToast("Oops! This phone number has already left a blessing message! ❤️");
+        return;
+      }
+
+      // Record phone number
+      submittedPhones.push(phoneVal);
+      localStorage.setItem("wedding_submitted_phones", JSON.stringify(submittedPhones));
+
+      // Append blessing
+      var newBlessing = {
+        id: Date.now(),
+        name: nameVal,
+        nickname: nickVal,
+        text: textVal,
+        likes: 0
+      };
+
+      blessingsData.push(newBlessing);
+      renderBlessings();
+
+      // Clear inputs
+      inputName.value = "";
+      inputNick.value = "";
+      inputPhone.value = "";
+      inputText.value = "";
+
+      showToast("Thank you for your beautiful blessing! 🌸");
+      triggerBlessingConfetti();
+    });
+  }
+
+  function triggerBlessingConfetti() {
+    if (reduceMotion) return;
+    for (var i = 0; i < 15; i++) {
+      var p = document.createElement("span");
+      p.className = "rose-petal-particle";
+      p.style.left = (30 + Math.random() * 40) + "vw";
+      p.style.top = "80vh";
+      p.style.setProperty("--rx", Math.random() * 2 - 1);
+      p.style.animationDuration = "2s";
+      document.body.appendChild(p);
+      (function(pt){
+        setTimeout(function() { pt.remove(); }, 2000);
+      })(p);
+    }
+  }
+
+  // Voting Poll variables & Storage
+  var boysVotes = parseInt(localStorage.getItem("boysVotes")) || 74;
+  var girlsVotes = parseInt(localStorage.getItem("girlsVotes")) || 68;
+  var selectedTeamSide = "";
+
+  function loadPollData() {
+    updatePollBars();
+  }
+
+  function updatePollBars() {
+    var total = boysVotes + girlsVotes;
+    var boysPct = 50;
+    var girlsPct = 50;
+
+    if (total > 0) {
+      boysPct = Math.round((boysVotes / total) * 100);
+      girlsPct = 100 - boysPct;
+    }
+
+    var fillBoys = document.getElementById("fillBoys");
+    var fillGirls = document.getElementById("fillGirls");
+    var labelBoys = document.getElementById("labelBoysPct");
+    var labelGirls = document.getElementById("labelGirlsPct");
+    var votesBoys = document.getElementById("labelBoysVotes");
+    var votesGirls = document.getElementById("labelGirlsVotes");
+    var barLabelBoys = document.getElementById("pollBarLabelBoys");
+    var barLabelGirls = document.getElementById("pollBarLabelGirls");
+    var totalLabel = document.getElementById("pollTotalVotes");
+
+    if (fillBoys) fillBoys.style.width = boysPct + "%";
+    if (fillGirls) fillGirls.style.width = girlsPct + "%";
+    if (labelBoys) labelBoys.textContent = boysPct + "%";
+    if (labelGirls) labelGirls.textContent = girlsPct + "%";
+    if (votesBoys) votesBoys.textContent = boysVotes + " votes";
+    if (votesGirls) votesGirls.textContent = girlsVotes + " votes";
+    if (barLabelBoys) barLabelBoys.textContent = "\uD83E\uDD41 " + boysPct + "%";
+    if (barLabelGirls) barLabelGirls.textContent = girlsPct + "% \uD83D\uDC70";
+    if (totalLabel) {
+      if (total === 0) {
+        totalLabel.textContent = "No votes yet — pick your side!";
+      } else {
+        var leader = boysPct > girlsPct ? "\uD83E\uDD41 Groom's side is winning!" : boysPct < girlsPct ? "\uD83D\uDC70 Bride's side is winning!" : "\u26A1 It's a tie!";
+        totalLabel.textContent = total + " votes cast — " + leader;
+      }
+    }
+  }
+
+  // Open voting modal popup
+  var modal = document.getElementById("phoneGateModal");
+  var btnCloseModal = document.getElementById("closePhoneModal");
+  var cardBoys = document.getElementById("cardVoteBoys");
+  var cardGirls = document.getElementById("cardVoteGirls");
+
+  if (cardBoys) {
+    cardBoys.addEventListener("click", function() {
+      selectedTeamSide = "boys";
+      openPhoneModal();
+    });
+  }
+  if (cardGirls) {
+    cardGirls.addEventListener("click", function() {
+      selectedTeamSide = "girls";
+      openPhoneModal();
+    });
+  }
+
+  function openPhoneModal() {
+    if (modal) modal.classList.add("visible");
+  }
+
+  function closePhoneModal() {
+    if (modal) modal.classList.remove("visible");
+    selectedTeamSide = "";
+  }
+
+  if (btnCloseModal) {
+    btnCloseModal.addEventListener("click", closePhoneModal);
+  }
+
+  // Submit vote form checker
+  var phoneModalForm = document.getElementById("phoneModalForm");
+  if (phoneModalForm) {
+    phoneModalForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      var inputVName = document.getElementById("voterName");
+      var inputVPhone = document.getElementById("voterPhone");
+
+      var phoneRaw = inputVPhone.value.trim();
+      if (phoneRaw.length !== 10 || isNaN(phoneRaw)) {
+        showToast("Please enter a valid 10-digit mobile number!");
+        return;
+      }
+      var phoneVal = "+91" + phoneRaw;
+      var nameVal = inputVName.value.trim();
+
+      // Check duplicate phone in localStorage
+      var votedPhones = JSON.parse(localStorage.getItem("wedding_voted_phones")) || [];
+
+      if (votedPhones.indexOf(phoneVal) !== -1) {
+        showToast("This phone number has already voted in the wedding battle! 🥁");
+        closePhoneModal();
+        return;
+      }
+
+      // Record vote phone
+      votedPhones.push(phoneVal);
+      localStorage.setItem("wedding_voted_phones", JSON.stringify(votedPhones));
+
+      // Add vote
+      if (selectedTeamSide === "boys") {
+        boysVotes++;
+        localStorage.setItem("boysVotes", boysVotes);
+        cardBoys.classList.add("voted");
+        showToast("Voted for Team Groom! 🥁");
+      } else if (selectedTeamSide === "girls") {
+        girlsVotes++;
+        localStorage.setItem("girlsVotes", girlsVotes);
+        cardGirls.classList.add("voted");
+        showToast("Voted for Team Bride! 🌸");
+      }
+
+      updatePollBars();
+      closePhoneModal();
+      triggerPollConfetti();
+
+      // Clear inputs
+      inputVName.value = "";
+      inputVPhone.value = "";
+    });
+  }
+
+  function triggerPollConfetti() {
+    if (reduceMotion) return;
+    for (var i = 0; i < 20; i++) {
+      var p = document.createElement("span");
+      p.className = "marigold-petal";
+      p.style.left = (35 + Math.random() * 30) + "vw";
+      p.style.top = "90vh";
+      p.style.setProperty("--rx", Math.random() * 2 - 1);
+      document.body.appendChild(p);
+      (function(pt){
+        setTimeout(function() { pt.remove(); }, 2400);
+      })(p);
+    }
+  }
+
+})();
+</script>
+</body>
+</html>
